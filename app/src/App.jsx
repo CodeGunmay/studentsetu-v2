@@ -18,6 +18,7 @@ import Teams from './screens/Teams';
 import TeamDetail from './screens/TeamDetail';
 import PostTeam from './screens/PostTeam';
 import Legal from './screens/Legal';
+import Help from './screens/Help';
 
 const SCREENS = {
   splash: Splash,
@@ -36,6 +37,7 @@ const SCREENS = {
   team: TeamDetail,
   postTeam: PostTeam,
   legal: Legal,
+  help: Help,
 };
 
 const AUTH_SCREENS = ['splash', 'onboarding', 'login', 'register', 'verify'];

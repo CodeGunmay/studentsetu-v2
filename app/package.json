@@ -12,7 +12,7 @@
     "test:contract": "node scripts/test-contract.mjs",
     "test:sw": "node scripts/test-sw.mjs",
     "test:ui": "node scripts/run.mjs scripts/smoke.mjs",
-    "test:all": "npm test && npm run test:trust && npm run test:trust:real && npm run test:trust:ui && npm run test:ui && npm run test:session",
+    "test:all": "npm test && npm run test:help && npm run test:trust && npm run test:trust:real && npm run test:trust:ui && npm run test:ui && npm run test:session",
     "test:live": "node scripts/run.mjs scripts/test-live.mjs",
     "shots": "node scripts/shoot.mjs",
     "test:session": "node scripts/run.mjs scripts/test-session.mjs",
@@ -24,7 +24,8 @@
     "test:delete": "node scripts/test-account-delete.mjs",
     "test:trust": "node scripts/test-trust.mjs",
     "test:trust:real": "node scripts/test-trust-real.mjs",
-    "test:trust:ui": "node scripts/run.mjs scripts/test-trust-ui.mjs"
+    "test:trust:ui": "node scripts/run.mjs scripts/test-trust-ui.mjs",
+    "test:help": "node scripts/run.mjs scripts/test-help.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.454.0",

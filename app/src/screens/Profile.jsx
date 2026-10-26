@@ -335,8 +335,9 @@ export default function Profile() {
 
         {/* legal and help */}
         <div className="mt-5">
-          <SectionHeader title="Legal and help" subtitle="Four pages, and the human who reads complaints" />
+          <SectionHeader title="Legal and help" subtitle="Guides, policies and contact details" />
           <div className="card divide-y divide-slate-100 dark:divide-slate-800">
+            <RowLink icon={FileText} label="Help and safety" value="Read" onClick={() => push('help')} />
             <RowLink icon={FileText} label="Privacy policy" value="Read" onClick={() => push('legal', { doc: 'privacy' })} />
             <RowLink icon={FileText} label="Terms of use" value="Read" onClick={() => push('legal', { doc: 'terms' })} />
             <RowLink icon={Users} label="Community rules" value="Read" onClick={() => push('legal', { doc: 'community' })} />
