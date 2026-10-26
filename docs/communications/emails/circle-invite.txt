@@ -1,0 +1,8 @@
+You’ve been invited to an exchange circle for [skill].
+
+Open StudentSetu to see who teaches whom and what you would offer.
+
+Everyone must agree before the circle goes ahead. Contact details stay hidden until everyone accepts.
+
+Built by students, not an official Graphic Era app
+Support: [support email]

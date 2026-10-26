@@ -1,0 +1,35 @@
+{
+  "status": "DRAFT — delivery not connected",
+  "events": [
+    {
+      "id": "request-received",
+      "title": "New request",
+      "body": "You have a new request. Open StudentSetu to review it."
+    },
+    {
+      "id": "request-accepted",
+      "title": "Request accepted",
+      "body": "Your request was accepted. Contact details are now visible in the app."
+    },
+    {
+      "id": "waitlist-turn",
+      "title": "It’s your turn",
+      "body": "You’re next for a free item. Open StudentSetu to check the hand-off details."
+    },
+    {
+      "id": "circle-invite",
+      "title": "Exchange circle invite",
+      "body": "Review your role in a skill exchange circle. Everyone must agree before it goes ahead."
+    },
+    {
+      "id": "team-application-received",
+      "title": "New team application",
+      "body": "Someone applied to your team. Open StudentSetu to review their application."
+    },
+    {
+      "id": "team-application-accepted",
+      "title": "You’ve joined the team",
+      "body": "Your application was accepted. Open StudentSetu to meet your teammates."
+    }
+  ]
+}

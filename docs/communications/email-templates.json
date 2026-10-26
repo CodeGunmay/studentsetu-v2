@@ -1,0 +1,53 @@
+{
+  "status": "DRAFT — delivery not connected",
+  "templates": [
+    {
+      "id": "sign-in-code",
+      "subject": "Your StudentSetu sign-in code",
+      "text": "emails/sign-in-code.txt",
+      "html": "emails/sign-in-code.html"
+    },
+    {
+      "id": "request-received",
+      "subject": "You have a new StudentSetu request",
+      "text": "emails/request-received.txt",
+      "html": "emails/request-received.html"
+    },
+    {
+      "id": "request-accepted",
+      "subject": "Your StudentSetu request was accepted",
+      "text": "emails/request-accepted.txt",
+      "html": "emails/request-accepted.html"
+    },
+    {
+      "id": "waitlist-turn",
+      "subject": "It’s your turn for [item name]",
+      "text": "emails/waitlist-turn.txt",
+      "html": "emails/waitlist-turn.html"
+    },
+    {
+      "id": "circle-invite",
+      "subject": "You have a StudentSetu exchange circle invite",
+      "text": "emails/circle-invite.txt",
+      "html": "emails/circle-invite.html"
+    },
+    {
+      "id": "team-application-received",
+      "subject": "A new application for [team title]",
+      "text": "emails/team-application-received.txt",
+      "html": "emails/team-application-received.html"
+    },
+    {
+      "id": "team-application-accepted",
+      "subject": "You’ve joined [team title]",
+      "text": "emails/team-application-accepted.txt",
+      "html": "emails/team-application-accepted.html"
+    },
+    {
+      "id": "account-deleted",
+      "subject": "Your StudentSetu account has been deleted",
+      "text": "emails/account-deleted.txt",
+      "html": "emails/account-deleted.html"
+    }
+  ]
+}
