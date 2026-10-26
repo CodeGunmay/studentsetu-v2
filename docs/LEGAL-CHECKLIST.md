@@ -25,7 +25,7 @@ not discovering. Dates were read on 25 Oct 2026 — re-check the ones with a ⏳
 | College email (`@…ac.in`) | login + verification, and **the** trust anchor | **never** before both sides accept a request | account deleted |
 | Branch, year | shown on your profile and listings | logged-in students | account deleted |
 | Skills you teach / want | matching, swaps, Team Up | logged-in students | account deleted |
-| Semester, section, Team Up interests | PBL eligibility, team suggestions | used for matching; not shown as a list | account deleted |
+| Semester, section, Team Up interests | Project eligibility, team suggestions | used for matching; not shown as a list | account deleted |
 | Free-time windows | common-free-time computation | nobody sees your full times; others see only overlapping times | account deleted |
 | 18+ confirmation, consent time and version | proof of age confirmation and consent | nobody (owner only) | account deleted |
 | Team memberships, circle answers | Team Up, exchange circles | the other members | removed on deletion (circles you were in are deleted) |
@@ -118,7 +118,7 @@ likely a *social media intermediary* under the amended Rule 3. Consequences you 
 - [ ] Trademark "StudentSetu" in Class 9 + 42 (₹4,500 each for an individual/startup via the IP India
       portal; a TM attorney adds ₹4–8k). Do this **before** the name gets copied by a batchmate's fork.
 - [ ] Domain: you own it, renewed annually with auto-renew + a 2-year lock; registrar lock on.
-- [ ] The name in the PBL repo, the seed data, the fonts: Plus Jakarta Sans is SIL OFL (fine to
+- [ ] Review licences for the app assets and dependencies: Plus Jakarta Sans is SIL OFL (fine to
       self-host), `lucide-react` is ISC (fine), Tailwind MIT (fine). Keep `node_modules`-level licence
       list in `THIRD-PARTY-NOTICES.md` — generate it (`license-checker`) and commit it; it costs 3 minutes
       and answers a university legal question before it's asked.

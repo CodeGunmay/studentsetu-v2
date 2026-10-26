@@ -14,7 +14,7 @@ You must be 18 or older and use your own eligible, verified college email. Provi
 ## Listings and exchanges
 Only list items you own or are authorised to pass on. Describe offers and prices honestly. Update availability when an item is no longer available. Free-item requests use a first-come waitlist; a queue position does not guarantee receipt.
 
-Matching suggests possibilities, not guaranteed exchanges. Each participant must agree; a circle requires every member’s acceptance. Tutors should accurately describe their subject and price. Team Up is for hackathons, PBL teams and study groups. A team place must never be sold.
+Matching suggests possibilities, not guaranteed exchanges. Each participant must agree; a circle requires every member’s acceptance. Tutors should accurately describe their subject and price. Team Up is for hackathons, Project teams and study groups. A team place must never be sold.
 
 Participants remain responsible for agreeing on an exchange and carrying it out. StudentSetu does not process payments. Any payment for an item or a tutoring session is arranged directly between students, outside the app; StudentSetu is not a party to it and cannot refund it. [For legal review: dispute wording.] Do not assume StudentSetu processes payments or provides escrow.
 

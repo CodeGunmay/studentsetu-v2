@@ -11,7 +11,7 @@ Built by students, not an official Graphic Era app. StudentSetu is for eligible 
 Describe what you offer and need clearly. Keep prices and availability accurate. Offer only items you own or have permission to pass on. Respect the first-come waitlist for free items; do not promise the same item to several people.
 
 ## Help people learn
-Tutoring and skill swaps should explain concepts and build skills. Do not buy or sell exam papers, leaked papers, assignments, practical files or team places. Do not offer to complete someone’s assessed work. Team Up is for hackathons, PBL teams and study groups.
+Tutoring and skill swaps should explain concepts and build skills. Do not buy or sell exam papers, leaked papers, assignments, practical files or team places. Do not offer to complete someone’s assessed work. Team Up is for hackathons, Project teams and study groups.
 
 ## Respect people
 No scams, harassment, threats, impersonation, hateful abuse, stolen goods, unlawful content or misuse of someone else’s work. Do not pressure people to accept a request or continue contact.

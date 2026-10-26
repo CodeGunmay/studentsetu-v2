@@ -21,7 +21,7 @@ You must be 18 or older and have an eligible college email. Do not join if you a
 | College email | Sign-in, verification and contact after acceptance | You and the service; other students only as described under "Contact details" |
 | Branch and year | Display your profile and listings | Visible to logged-in students (not the public internet) |
 | Skills you teach or want | Matching, skill swaps and Team Up | Visible to logged-in students (not the public internet) |
-| Semester, section and Team Up interests | PBL eligibility and team suggestions | Used for matching; not displayed as a list |
+| Semester, section and Team Up interests | Project eligibility and team suggestions | Used for matching; not displayed as a list |
 | Free-time windows | Find common availability | Only overlapping times are shown to the other person; your full availability is not shown |
 | 18+ confirmation, consent time and version | Record age confirmation and consent | Restricted operator access; not visible to other students |
 | Team memberships and circle answers | Run Team Up and exchange circles | The other members |
