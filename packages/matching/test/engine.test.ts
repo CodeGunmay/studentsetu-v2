@@ -28,17 +28,17 @@ test('text: fuzzy search rules (same cases as the C tests)', () => {
 });
 
 const gunmay: Student = { id: '1', teaches: ['C++', 'DBMS'], wants: ['Python'] };
-const ishwar: Student = { id: '2', teaches: ['Python'], wants: ['Java'] };
-const gaurav: Student = { id: '3', teaches: ['Java'], wants: ['C++'] };
+const aman: Student = { id: '2', teaches: ['Python'], wants: ['Java'] };
+const kunal: Student = { id: '3', teaches: ['Java'], wants: ['C++'] };
 
 test('circles: direct swap first, then a circle', () => {
-  assert.equal(canLearn(ishwar, gaurav), 'Java');
-  assert.equal(canLearn(gaurav, ishwar), '');
-  assert.deepEqual(findCircle(gunmay, [ishwar, gaurav], 'python'), ['1', '2', '3']);
+  assert.equal(canLearn(aman, kunal), 'Java');
+  assert.equal(canLearn(kunal, aman), '');
+  assert.deepEqual(findCircle(gunmay, [aman, kunal], 'python'), ['1', '2', '3']);
   const asha: Student = { id: '4', teaches: ['Pyhton basics'], wants: ['dbms'] };
-  assert.deepEqual(findCircle(gunmay, [ishwar, gaurav, asha], 'python'), ['1', '4'], 'direct swap beats a circle, typo tolerated');
-  assert.deepEqual(findCircle(gunmay, [gaurav], 'python'), [], 'nobody teaches python');
-  assert.deepEqual(findCircle(gunmay, [gunmay, ishwar, gaurav], 'python'), ['1', '2', '3'], 'me in the list is ignored');
+  assert.deepEqual(findCircle(gunmay, [aman, kunal, asha], 'python'), ['1', '4'], 'direct swap beats a circle, typo tolerated');
+  assert.deepEqual(findCircle(gunmay, [kunal], 'python'), [], 'nobody teaches python');
+  assert.deepEqual(findCircle(gunmay, [gunmay, aman, kunal], 'python'), ['1', '2', '3'], 'me in the list is ignored');
 });
 
 test('circles: 4-person circle, and the size limit', () => {
