@@ -1,39 +1,53 @@
-# StudentSetu v2
+# StudentSetu
 
-A campus app for Graphic Era students: find and share items, and form teams for
-hackathons, PBL projects and study groups. Built with React, packaged for Android
-with Capacitor, and backed by Supabase.
+StudentSetu is an independent campus app for Graphic Era students, founded and run by
+Gunmay Parganiha as its solo founder. Built by students, not an official Graphic Era app.
 
-## Code history
+Students can pass on items, swap skills, find peer tutors, and form academic teams.
+The aim is to launch an Android app, beginning with one campus.
 
-StudentSetu v2 is a separate product from **StudentSetu**, the college PBL
-(project-based learning) project. This repository does not contain code from
-that project.
+## Current state
 
-### The PBL project
+The React app is a working prototype with demo data. Its screens cover:
 
-- Repository: [CodeGunmay/studentsetu](https://github.com/CodeGunmay/studentsetu)
-- Built as coursework by a three-person team: Gunmay Parganiha, Ishwar and Gaurav
-- A C/C++ console app and a C++ server, made to demonstrate data structures and OOP
-- Runs locally only, uses demo data, and was evaluated by faculty
+- Items offered for free, barter or sale, with a first-come waitlist.
+- Skill swaps, direct matches and exchange circles.
+- Peer tutors with price sorting.
+- Team Up for hackathons, Project teams and study groups.
+- Account deletion, consent screens, and report/block flows in the demo.
 
-### What v2 takes from the PBL project
+Production backend integration and release work remain on the roadmap. Passing mock tests
+does not mean these features are ready for real student data.
 
-| Item | How it is used here |
+## Architecture
+
+- App: React, Vite and Tailwind; Android packaging with Capacitor is planned.
+- Language: gradual adoption of TypeScript.
+- Planned backend: Supabase Auth, Postgres, Storage and Edge Functions in the Mumbai region.
+- Security: row-level security on every production table; no service-role key in the app.
+- Matching: a standalone TypeScript package for fuzzy matching, exchange circles,
+  free-time overlap and team ranking.
+
+## Repository layout
+
+| Path | Purpose |
 | --- | --- |
-| Matching rules: fuzzy skill match, exchange circles, free-time overlap | As a reference for the logic only. The v2 code for these rules is written new for this repository. |
+| `app/` | App source and tests |
+| `packages/matching/` | Matching rules and tests |
+| `docs/` | Database, security, operations and legal design |
+| `legal/` | Draft legal templates and their builder |
+| `assets/play/` | App icons, feature graphic and campus poster |
+| `tooling/` | Quality-tooling templates for later adoption |
 
-Nothing else from the PBL project is used: no source files, data or assets.
+These files are being introduced through separate pull requests; a path appears on main
+when its pull request is merged.
 
-### What is new in v2
+## Local development
 
-- **App:** a React app that began as Gunmay's own AI-assisted prototype (not part
-  of the PBL project), then corrected and tested. Packaged for Android with Capacitor.
-- **Backend:** Supabase (Postgres with row-level security), hosted in the Mumbai region.
-- **Accounts:** OTP sign-up limited to college email addresses, an 18+ check,
-  password reset and account deletion.
-- **Team Up:** forming academic teams for hackathons, PBL projects and study groups.
-- **Trust and safety:** report and block, moderation, posting limits.
-- **Notifications and media:** push and email notifications, item photos.
-- **Legal:** privacy policy, terms of use, and handling of personal data under
-  India's Digital Personal Data Protection (DPDP) Act.
+From `app/`, run `npm install`, then `npm run dev` for the demo.
+Before proposing an app change, run `npm run test:all` and `npm run build`.
+
+From `packages/matching/`, run `npm install`, `npm test` and `npm run typecheck`.
+
+Never commit credentials, environment files or `legal/values.json`.
+Legal pages remain drafts until their details are filled in and reviewed.
