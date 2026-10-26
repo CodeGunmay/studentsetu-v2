@@ -3,14 +3,13 @@
 ## Goal
 StudentSetu is a campus app for Graphic Era students: pass on items (free / barter / sell with a
 first-come waitlist), swap skills (direct swaps and exchange circles of 3-4 students), find peer
-tutors, and form academic teams (Team Up: hackathons, PBL teams, study groups).
+tutors, and form academic teams (Team Up: hackathons, Project teams, study groups).
 End goal: the app live on the Google Play Store, run by the founder, used by real students.
 Start with one campus (Graphic Era, including GEIMS / MBBS), then expand.
 
-## Two separate tracks
-- This repo is the VENTURE. Pick the best tools for a real product.
-- The PBL coursework (C/C++ console app and C++ server) lives in a different repo and must not be
-  changed from here. Its tested rules are a reference for behaviour, not code to copy.
+## Ownership
+- StudentSetu is an independent venture run by Gunmay Parganiha as its solo founder.
+- Pick tools for a real product and work only in this venture repository.
 
 ## Stack (decided)
 - App: the existing React + Vite + Tailwind app in `app/`, packaged for Android with Capacitor.
@@ -23,7 +22,7 @@ Start with one campus (Graphic Era, including GEIMS / MBBS), then expand.
 - Push: Firebase Cloud Messaging via Capacitor. Errors: Sentry.
 
 ## Roadmap (one milestone at a time)
-1. Foundation: ownership in writing, this repo, accounts, DECISIONS.md, CI on every push
+1. Foundation: this repo, accounts, DECISIONS.md, CI on every push
 2. Database + security model: schema, migrations, RLS on every table, RLS tests
 3. Accounts: OTP sign-up limited to @geu.ac.in, onboarding, 18+ check, password reset, account deletion
 4. Core features on Supabase: items, waitlists, barter + circles, tutoring, requests, ratings, Team Up
