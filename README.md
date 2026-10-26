@@ -37,16 +37,3 @@ Nothing else from the PBL project is used: no source files, data or assets.
 - **Notifications and media:** push and email notifications, item photos.
 - **Legal:** privacy policy, terms of use, and handling of personal data under
   India's Digital Personal Data Protection (DPDP) Act.
-
-### Permissions
-
-Ishwar and Gaurav co-wrote the PBL project. Their written permission is needed
-before its matching rules are used as a reference here.
-
-| Contributor | Written permission | Date |
-| --- | --- | --- |
-| Ishwar | Pending | |
-| Gaurav | Pending | |
-
-No code based on the PBL matching rules will be merged until both rows say
-"Received".
