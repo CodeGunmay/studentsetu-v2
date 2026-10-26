@@ -7,7 +7,7 @@ import { TEAM_INTERESTS } from '../lib/format';
 
 /**
  * The Profile switch the whole feature hangs on: "Open to teams".
- * Semester and section are what make PBL matches correct; the kinds are what stop
+ * Semester and section are what make Project matches correct; the kinds are what stop
  * a hackathon post from being sent to someone who only wants a study group.
  */
 export default function TeamUpPrefs() {
@@ -63,7 +63,7 @@ export default function TeamUpPrefs() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-bold text-slate-900 dark:text-white">Open to teams</p>
-          <p className="text-[11.5px] muted">Let hackathon, PBL and study-group posts find me</p>
+          <p className="text-[11.5px] muted">Let hackathon, Project and study-group posts find me</p>
         </div>
         <Switch checked={on} onChange={setOn} label="Open to teams" id="tu-on" />
       </div>
@@ -100,7 +100,7 @@ export default function TeamUpPrefs() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Semester" htmlFor="tu-sem" error={errors.semester} hint="For PBL matching">
+            <Field label="Semester" htmlFor="tu-sem" error={errors.semester} hint="For Project matching">
               <input
                 id="tu-sem"
                 type="number"

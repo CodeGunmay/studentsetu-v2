@@ -658,7 +658,7 @@ export function toTeamPrefs(raw) {
 }
 
 const TEAM_TYPE_OUT = { hackathon: 'hackathon', pbl: 'pbl', study: 'study', 'study group': 'study', studies: 'study' };
-const TEAM_LABEL = { hackathon: 'Hackathon', pbl: 'PBL team', study: 'Study group' };
+const TEAM_LABEL = { hackathon: 'Hackathon', pbl: 'Project team', study: 'Study group' };
 function toSemesterOut(value) {
   const n = Number(String(value ?? '').replace(/[^\d]/g, ''));
   return Number.isFinite(n) && n >= 1 && n <= 10 ? n : null;

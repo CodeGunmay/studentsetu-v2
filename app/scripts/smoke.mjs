@@ -166,7 +166,7 @@ ok('session restore lands on Home', await waitFor('Hi, Gunmay'));
 ok('college + branch line', body().includes('Graphic Era') && body().includes('3rd year'));
 ok('Activity badge reads 2 new', await waitFor('2 new'));
 ok('three feature cards', body().includes('Items') && body().includes('Skills') && body().includes('My Activity'));
-ok('the Team Up door is on Home', body().includes('Hackathons · PBL teams · study groups'), body().slice(0, 300));
+ok('the Team Up door is on Home', body().includes('Hackathons · Project teams · study groups'), body().slice(0, 300));
 ok('Home lists teams matched for me', body().includes('Teams for you') && body().includes('for you'), body().slice(0, 300));
 ok('all three carousels present', body().includes('Swaps for you') && body().includes('Recently listed items') && body().includes('Top tutors'));
 await waitFor('Open the circle');
@@ -214,9 +214,9 @@ await waitFor('listings');
 await tap('My items', 'Spare desk lamp');
 ok('my listings show queue size', /\d waiting/.test(body()), body().slice(0, 260));
 await tap('Give to next', 'First in line');
-ok('confirm sheet names the next student', body().includes('Ishwar'));
+ok('confirm sheet names the next student', body().includes('Aman'));
 await tap('Confirm hand-off', 'Handed over');
-ok('receipt shows who received it + their email', body().includes('ishwar@geu.ac.in'));
+ok('receipt shows who received it + their email', body().includes('aman@geu.ac.in'));
 await tap('Done', 'Taken');
 ok('handed-off listing marked taken', body().includes('Taken'));
 
@@ -227,7 +227,7 @@ await type(document.querySelector('#barter-skill'), 'python');
 await tap('Find swaps', 'Exchange circle');
 ok('no direct swap → circle card', body().includes('Exchange circle'));
 ok('circle chain labelled “learns … from …”', body().includes('learns') && body().includes('from'));
-ok('circle contains all three people', ['Gunmay', 'Ishwar', 'Gaurav'].every((n) => body().includes(n)));
+ok('circle contains all three people', ['Gunmay', 'Aman', 'Kunal'].every((n) => body().includes(n)));
 ok('circle drawn as ring of avatars with arrows', all('svg path[marker-end]').length >= 3 && all('[aria-label], .card').length > 0, `arcs=${all('svg path[marker-end]').length}`);
 await tap('Send request to everyone in the circle', 'Request sent to');
 ok('toast confirms circle dispatch', body().includes('Request sent to 2 people'));
@@ -284,7 +284,7 @@ ok('badge dropped after handling a request', !body().includes('2 new'), body().s
 section('Activity · a circle closes while you are looking at it');
 await tap('Circles', 'Waiting on');
 ok('the circle I sent is listed as waiting', body().includes('Python') && body().includes('Waiting on 2'), body().slice(0, 300));
-ok('nobody\u2019s email is on the card yet', !body().includes('ishwar@geu.ac.in'));
+ok('nobody\u2019s email is on the card yet', !body().includes('aman@geu.ac.in'));
 
 // both other members answer while the in-app broadcast is muted, so the only
 // thing that can move this screen is the poll the app runs on its own
@@ -292,7 +292,7 @@ await act(async () => {
   // the in-app broadcast is muted so nothing the UI shows can be credited to a
   // push: the timer is the only thing that can move this screen
   await api.setNotifyMuted(true);
-  for (const mail of ['ishwar@geu.ac.in', 'gaurav@geu.ac.in']) {
+  for (const mail of ['aman@geu.ac.in', 'kunal@geu.ac.in']) {
     await api.login({ email: mail, password: '123456' });
     const theirs = (await api.getMyCircles()).circles.find((c) => c.canAnswer);
     if (theirs) await api.answerCircle(theirs.id, true);
@@ -302,7 +302,7 @@ await act(async () => {
 });
 
 const settled = () =>
-  body().includes('Circle agreed') && body().includes('ishwar@geu.ac.in') && body().includes('gaurav@geu.ac.in');
+  body().includes('Circle agreed') && body().includes('aman@geu.ac.in') && body().includes('kunal@geu.ac.in');
 ok('the timer brings both answers in with no tap', await waitFor(settled, { timeout: 9000 }), body().slice(0, 300));
 ok('consensus is stated as such', body().includes('agreed by everyone'), body().slice(0, 300));
 ok('my own address is not offered back to me', !body().includes('gunmay@geu.ac.in'));
@@ -424,7 +424,7 @@ section('Team Up · browse, filter, post, apply');
 await tap('Team Up');
 await waitFor(() => body().includes('SIH internal round') && body().includes('3 teams open'));
 ok('the tab lists every open team', body().includes('3 teams open'), body().slice(0, 300));
-ok('all three kinds are chips', body().includes('Hackathons') && body().includes('PBL') && body().includes('Study groups'), body().slice(0, 240));
+ok('all three kinds are chips', body().includes('Hackathons') && body().includes('Project') && body().includes('Study groups'), body().slice(0, 240));
 ok('the seeded hackathon post is listed', body().includes('SIH internal round'), body().slice(0, 400));
 ok('a skill you teach is marked as a match', body().includes('You match'), body().slice(0, 400));
 

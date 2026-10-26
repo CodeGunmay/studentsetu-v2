@@ -99,17 +99,17 @@ function resetWorld() {
   server = {
     users: new Map([
       [1, { id: 1, name: 'Gunmay', email: 'gunmay@geu.ac.in', branch: 'CSE', year: 3, teaches: 'C++, DBMS', wants: 'Python', verified: true, freeTime: 'Mon 14:00-18:00, Tue 09:00-11:00', rating: 4.9, ratingCount: 27 }],
-      [2, { id: 2, name: 'Ishwar', email: 'ishwar@geu.ac.in', branch: 'CSE', year: 4, teaches: 'Python', wants: 'DSA', verified: '1', freeTime: 'Mon 16:00-19:00', rating: 0, ratingCount: 0 }],
+      [2, { id: 2, name: 'Aman', email: 'aman@geu.ac.in', branch: 'CSE', year: 4, teaches: 'Python', wants: 'DSA', verified: '1', freeTime: 'Mon 16:00-19:00', rating: 0, ratingCount: 0 }],
       [3, { id: 3, name: 'Asha', email: 'asha@geu.ac.in', branch: 'ECE', year: 3, teaches: 'Maths', wants: 'DBMS' }], // no verified field at all
     ]),
     items: new Map([
       // deliberately sparse: no description, no condition, no createdAt, no queue
       [11, { id: 11, title: 'Spare calculator', category: 'Calculator', mode: 'free', price: 0, wantsInReturn: '', active: true, owner: { id: 3, name: 'Asha', branch: 'ECE', year: 3 } }],
-      [12, { id: 12, title: 'DSA notes', category: 'Notes', mode: 'barter', price: 0, wantsInReturn: 'Physics notes', active: '1', owner: { id: 2, name: 'Ishwar', branch: 'CSE', year: 4, verified: true }, waiting: ['Neha', 'Ravi'] }],
+      [12, { id: 12, title: 'DSA notes', category: 'Notes', mode: 'barter', price: 0, wantsInReturn: 'Physics notes', active: '1', owner: { id: 2, name: 'Aman', branch: 'CSE', year: 4, verified: true }, waiting: ['Neha', 'Ravi'] }],
       // a listing the owner paused, a listing whose flag the row does not carry,
       // and one of mine whose queue lives on the /items/mine wrapper
       [13, { id: 13, title: 'Second-hand desk lamp', category: 'Electronics', mode: 'sell', price: 250, active: 0, owner: { id: 3, name: 'Asha', branch: 'ECE', year: 3 } }],
-      [14, { id: 14, title: 'Lab coat', category: 'Clothing', mode: 'free', price: 0, owner: { id: 2, name: 'Ishwar', branch: 'CSE', year: 4 } }],
+      [14, { id: 14, title: 'Lab coat', category: 'Clothing', mode: 'free', price: 0, owner: { id: 2, name: 'Aman', branch: 'CSE', year: 4 } }],
       [15, { id: 15, title: 'OOP notes (mine)', category: 'Notes', mode: 'free', price: 0, active: true, owner: { id: 1, name: 'Gunmay', branch: 'CSE', year: 3 }, waiting: ['Neha', 'Ravi'] }],
       [16, { id: 16, title: 'Spare lab journal (mine)', category: 'Notes', mode: 'free', price: 0, active: true, owner: { id: 1, name: 'Gunmay', branch: 'CSE', year: 3 } }],
     ]),
@@ -121,7 +121,7 @@ function resetWorld() {
     // reveals belongs to the person who wrote it, not to me
     received: [
       { id: 130, kind: 'item', status: 'accepted', note: 'Can I take the calculator?', from: { id: 3, name: 'Asha', branch: 'ECE', year: 3 }, to: { id: 1, name: 'Gunmay', branch: 'CSE', year: 3 }, contact: 'asha@geu.ac.in' },
-      { id: 131, kind: 'swap', status: 'pending', skill: 'Excel', note: 'Swap for Excel', from: { id: 2, name: 'Ishwar', branch: 'CSE', year: 4 }, to: { id: 1, name: 'Gunmay', branch: 'CSE', year: 3 } },
+      { id: 131, kind: 'swap', status: 'pending', skill: 'Excel', note: 'Swap for Excel', from: { id: 2, name: 'Aman', branch: 'CSE', year: 4 }, to: { id: 1, name: 'Gunmay', branch: 'CSE', year: 3 } },
     ],
     meFree: 'Mon 14:00-18:00, Tue 09:00-11:00',
     // Team Up: the four fields /api/me is asked to carry, three open posts, and
@@ -129,12 +129,12 @@ function resetWorld() {
     teamPrefs: { openToTeams: '1', teamInterests: 'hackathon, pbl', semester: 3, section: 'ML-2' },
     teams: [
       { id: 41, type: 'hackathon', title: 'SIH internal round', description: 'Two days of building', skills: 'Python, UI design, DBMS', spots: 4, filled: 2, deadline: '2026-12-20', semester: '', section: '', subject: '', timeWindow: '', event: 'Smart India Hackathon', status: 'open', ownerId: 2, memberIds: [2, 3], createdAt: 1792000000000 },
-      { id: 42, type: 'pbl', title: 'PBL team', description: '', skills: 'C++', spots: 2, filled: 1, deadline: '', semester: 3, section: 'ML-2', subject: '', timeWindow: '', event: '', status: 'open', ownerId: 3, memberIds: [3], createdAt: 1792100000000 },
+      { id: 42, type: 'pbl', title: 'Project team', description: '', skills: 'C++', spots: 2, filled: 1, deadline: '', semester: 3, section: 'ML-2', subject: '', timeWindow: '', event: '', status: 'open', ownerId: 3, memberIds: [3], createdAt: 1792100000000 },
       { id: 43, type: 'study', title: 'DBMS revision group', description: '', skills: 'DBMS', spots: 3, filled: 1, deadline: '', semester: '', section: '', subject: 'DBMS', timeWindow: 'Thu 17:00-19:00', event: '', status: 'open', ownerId: 2, memberIds: [2], createdAt: 1792200000000 },
       // one post of mine, with somebody already asking
-      { id: 44, type: 'pbl', title: 'My PBL crew', description: '', skills: 'Python', spots: 3, filled: 1, deadline: '', semester: 3, section: 'ML-2', subject: '', timeWindow: '', event: '', status: 'open', ownerId: 1, memberIds: [1], createdAt: 1792300000000 },
+      { id: 44, type: 'pbl', title: 'My Project crew', description: '', skills: 'Python', spots: 3, filled: 1, deadline: '', semester: 3, section: 'ML-2', subject: '', timeWindow: '', event: '', status: 'open', ownerId: 1, memberIds: [1], createdAt: 1792300000000 },
     ],
-    teamAsks: [{ id: 399, teamId: 44, fromId: 2, status: 'pending', note: 'Can I join your PBL crew?' }],
+    teamAsks: [{ id: 399, teamId: 44, fromId: 2, status: 'pending', note: 'Can I join your Project crew?' }],
     teamsCreated: 0,
   };
 }
@@ -653,7 +653,7 @@ const req = await api.requestItem(12, null);
 ok('barter request returns the request row', req.request?.status === 'pending', req.request);
 ok('no contact before an accept', req.request.contactVisible === false && req.request.otherContact === null, req.request);
 const accepted = await api.acceptRequest(req.request.id);
-ok('accept returns the contact the server revealed', accepted.request.otherContact?.email === 'ishwar@geu.ac.in', accepted.request.otherContact);
+ok('accept returns the contact the server revealed', accepted.request.otherContact?.email === 'aman@geu.ac.in', accepted.request.otherContact);
 ok('…and it is the far side of the row, not the viewer', accepted.request.otherContact?.id === accepted.request.other?.id, { contact: accepted.request.otherContact, other: accepted.request.other });
 const again = await grabs(() => api.acceptRequest(req.request.id));
 ok('accepting twice is a 409, not a silent success', again?.status === 409, again?.message);
@@ -663,26 +663,26 @@ section('Accept replies keep every field (fixed sample replies — NOT the real 
   const { readAcceptReply } = await import('../src/api/index.js');
   const person = (id, name) => ({ id, name, branch: 'CSE', year: 2 });
   const row = (extra = {}) => ({ id: 7, kind: 'item', status: 'accepted', note: '',
-    from: person(2, 'Ishwar'), to: person(1, 'Gunmay'),
+    from: person(2, 'Aman'), to: person(1, 'Gunmay'),
     listing: { id: 3, type: 'item', title: 'Let Us C++ book', mode: 'sell', price: 250, category: 'Books', active: true, owner: person(1, 'Gunmay') },
     ...extra });
-  const bareWith = readAcceptReply(row({ contact: 'ishwar@geu.ac.in' }), '1');
-  ok('bare row: nested contact kept (existing behaviour)', bareWith.request.otherContact?.email === 'ishwar@geu.ac.in' && bareWith.contact?.email === 'ishwar@geu.ac.in', bareWith.contact);
+  const bareWith = readAcceptReply(row({ contact: 'aman@geu.ac.in' }), '1');
+  ok('bare row: nested contact kept (existing behaviour)', bareWith.request.otherContact?.email === 'aman@geu.ac.in' && bareWith.contact?.email === 'aman@geu.ac.in', bareWith.contact);
   ok('bare row: contact belongs to the other participant', bareWith.contact?.id === bareWith.request.other?.id && bareWith.contact?.id === '2', bareWith.contact);
   ok('bare row: item title read from the row', bareWith.itemTitle === 'Let Us C++ book', bareWith.itemTitle);
   ok('bare row: counts the server did not send stay unknown (not 0)', bareWith.declinedOthers === undefined && bareWith.declinedApplicants === undefined, bareWith);
   const bareNone = readAcceptReply(row(), '1');
   ok('bare row without contact: contact unknown, nothing invented', bareNone.contact === undefined && bareNone.request.otherContact === null, bareNone.contact);
 
-  const env = readAcceptReply({ ok: true, request: row(), contact: 'ishwar@geu.ac.in', itemTitle: 'Let Us C++ (2nd ed.)', declinedOthers: 2, declinedApplicants: 0, extraNote: 'kept' }, '1');
-  ok('envelope: sibling contact attached to the other participant', env.contact?.email === 'ishwar@geu.ac.in' && env.contact?.id === '2' && env.request.otherContact?.id === '2', env.contact);
+  const env = readAcceptReply({ ok: true, request: row(), contact: 'aman@geu.ac.in', itemTitle: 'Let Us C++ (2nd ed.)', declinedOthers: 2, declinedApplicants: 0, extraNote: 'kept' }, '1');
+  ok('envelope: sibling contact attached to the other participant', env.contact?.email === 'aman@geu.ac.in' && env.contact?.id === '2' && env.request.otherContact?.id === '2', env.contact);
   ok('envelope: request shows the contact as visible', env.request.contactVisible === true, env.request.contactVisible);
   ok('envelope: itemTitle from the server is preserved', env.itemTitle === 'Let Us C++ (2nd ed.)', env.itemTitle);
   ok('envelope: declinedOthers preserved', env.declinedOthers === 2, env.declinedOthers);
   ok('envelope: a real 0 for declinedApplicants stays 0', env.declinedApplicants === 0, env.declinedApplicants);
   ok('envelope: other siblings preserved', env.extraNote === 'kept', env.extraNote);
-  const nestedWins = readAcceptReply({ request: row({ contact: 'ishwar@geu.ac.in' }), contact: 'someone.else@geu.ac.in' }, '1');
-  ok('envelope + nested contact: the nested one is kept', nestedWins.contact?.email === 'ishwar@geu.ac.in', nestedWins.contact);
+  const nestedWins = readAcceptReply({ request: row({ contact: 'aman@geu.ac.in' }), contact: 'someone.else@geu.ac.in' }, '1');
+  ok('envelope + nested contact: the nested one is kept', nestedWins.contact?.email === 'aman@geu.ac.in', nestedWins.contact);
   const wrongPerson = readAcceptReply({ request: row(), contact: { email: 'stranger@geu.ac.in', id: 5 } }, '1');
   ok('envelope contact naming someone else is not attached', wrongPerson.contact === undefined && wrongPerson.request.otherContact === null, wrongPerson.contact);
   const junk = readAcceptReply({ request: row(), declinedOthers: null, declinedApplicants: 'many' }, '1');
@@ -704,7 +704,7 @@ for (const shape of ['envelope', 'bare']) {
   server.acceptShape = shape;
   const r2 = await api.requestItem(12, null);
   const a2 = await api.acceptRequest(r2.request.id);
-  ok(`${shape}: contact reaches the screen, on the far side`, a2.contact?.email === 'ishwar@geu.ac.in' && a2.contact?.id === a2.request.other?.id, a2.contact);
+  ok(`${shape}: contact reaches the screen, on the far side`, a2.contact?.email === 'aman@geu.ac.in' && a2.contact?.id === a2.request.other?.id, a2.contact);
   if (shape === 'envelope') ok('envelope: itemTitle and declinedOthers reach the screen', a2.itemTitle === 'Let Us C++ (envelope title)' && a2.declinedOthers === 2 && a2.declinedApplicants === 0 && a2.extraNote === 'kept', a2);
   else ok('bare: no invented counts', a2.declinedOthers === undefined && a2.declinedApplicants === undefined, a2);
   server.acceptShape = undefined;
@@ -724,7 +724,7 @@ const waiting = mine0.circles[0];
 ok('members who have not answered are waiting, not no', waiting.members.every((m) => ['yes', 'waiting'].includes(m.answer)), waiting.members.map((m) => m.answer));
 ok('contacts stay hidden below consensus', waiting.contactsVisible === false && waiting.members.every((m) => !m.contact), waiting.members);
 ok('a circle I started is not waiting on me', waiting.waitingForMe === false && waiting.iInitiated === true, waiting);
-// Ishwar answers over in his own session. Nothing in this tab caused it, and no
+// Aman answers over in his own session. Nothing in this tab caused it, and no
 // local counter moved: a re-read is all it takes (that is what the poll is for).
 server.circles[0].members[1].answer = 'yes';
 const polled = await api.getMyCircles();

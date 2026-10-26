@@ -11,7 +11,7 @@ import { campusDate, endOfCampusDay } from './campusDate.js';
 
 export const TEAM_TYPE_OPTIONS = [
   { value: 'hackathon', label: 'Hackathon', hint: 'Build something for an event' },
-  { value: 'pbl', label: 'PBL', hint: 'Problem-based learning team' },
+  { value: 'pbl', label: 'Project', hint: 'Problem-based learning team' },
   { value: 'study', label: 'Study group', hint: 'Revise together, weekly' },
 ];
 

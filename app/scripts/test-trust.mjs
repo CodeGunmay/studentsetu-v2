@@ -183,7 +183,7 @@ ok('their profile still opens, because that is where Unblock lives', (await api.
 ok('my own listings are untouched by blocking somebody else', (await api.getMyItems()).length === 2, (await api.getMyItems()).length);
 
 await api.blockStudent('u3');
-ok('a second block hides their team post too', !(await api.getTeams()).teams.some((t) => t.owner.name === 'Gaurav'));
+ok('a second block hides their team post too', !(await api.getTeams()).teams.some((t) => t.owner.name === 'Kunal'));
 ok('and their listing with it', !(await browse()).items.some((i) => i.owner.id === 'u3'));
 ok('the list keeps both, and counts them', (await api.getBlockedStudents()).count === 2);
 ok('blocking the same person twice changes nothing', (await api.blockStudent('u3')).already === true && (await api.getBlockedStudents()).count === 2);
@@ -216,7 +216,7 @@ ok('her listing is on the grid again', !!(await browse()).items.find((i) => i.id
 ok('the old link opens again', (await api.getItem(theirs.id)).id === theirs.id);
 ok('her tutor listing is back on the board', (await tutors()).tutors.some((t) => t.tutor.name === 'Asha'));
 ok('her request is back in my inbox', (await api.getRequests()).received.some((r) => r.other.name === 'Asha'));
-ok('the badge counts it again (Gaurav is still hidden)', (await api.getPendingCount()).count === before.pending - 1, (await api.getPendingCount()).count);
+ok('the badge counts it again (Kunal is still hidden)', (await api.getPendingCount()).count === before.pending - 1, (await api.getPendingCount()).count);
 await api.unblockStudent('u3');
 const after = {
   browse: (await browse()).total,

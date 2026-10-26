@@ -187,7 +187,7 @@ Fields the contract says most servers will not have, and how the UI behaves with
   `.env.example`, `test:contract` / `test:sw` / `test:live` suites, `scripts/fake-cpp-server.mjs`.
 - The Express/Node backend that used to live beside this app is **gone**; this repository is frontend
   plus its tests. The C++ server is a separate codebase implementing §1–§4.
-- **Team Up** (hackathons · PBL teams · study groups) added as its own feature: `src/api/logic.js`
+- **Team Up** (hackathons · Project teams · study groups) added as its own feature: `src/api/logic.js`
   carries the matching rules, `src/api/index.js` the eight `getTeams…/postTeam/applyToTeam/closeTeam/
   updateTeamProfile` methods (mock + real branches), `src/screens/Teams.jsx`, `TeamDetail.jsx`,
   `PostTeam.jsx`, `src/ui/TeamUpPrefs.jsx`, and cards in `src/ui/Cards.jsx`. It is behind
@@ -212,7 +212,7 @@ Fields the contract says most servers will not have, and how the UI behaves with
 | suite | assertions | what it talks to |
 | --- | --- | --- |
 | `test:mock` | 164 | the mock database — every existing rule, plus the "the demo path issues no request" spy (nothing recorded while 18 reads and writes succeed) |
-| `test:teams` | 137 | the mock database, Team Up only: skill equality and the 50% bar, `score = matched/required`, PBL semester+section, study-group free-time overlap, the never-suggest list, ≤5 ranked suggestions, one application per student per team, last-seat auto-close, deadlines, contacts, the form rules |
+| `test:teams` | 137 | the mock database, Team Up only: skill equality and the 50% bar, `score = matched/required`, Project semester+section, study-group free-time overlap, the never-suggest list, ≤5 ranked suggestions, one application per student per team, last-seat auto-close, deadlines, contacts, the form rules |
 | `test:contract` | 153 | **a stubbed `fetch`** that replays §1–§4 and §7: real `src/api` code, invented server |
 | `test:session` | 31 | the real-mode client and the actual screens in jsdom, over **a stub transport** — 401 handling, token removal, which screen is left mounted, and Team Up being invisible with its flag off |
 | `test:sw` | 19 | the service-worker source in a `vm` sandbox with fake `caches`/`fetch` |
@@ -242,7 +242,7 @@ repo's fixture. `npm run test:cpp` runs all of that in one command and ends with
 
 ## 7 · Team Up API — proposed for C++
 
-Team Up is academic teams only: **hackathons, PBL teams, study groups**. No sports, no other kinds,
+Team Up is academic teams only: **hackathons, Project teams, study groups**. No sports, no other kinds,
 and no new verbs — the same `GET`/`POST`-only, flat-body, comma-string, `{ "ok": … }` dialect as §1.
 
 **Update:** the C++ server now implements all eight routes. `npm run test:real-teams` drives the app's real-mode
@@ -291,7 +291,7 @@ is an empty string, never `null` invented by the client. Answers are `{ "ok": tr
   typos of one another.
 - `score = matched / required` (0 when a team lists no skills), `matched` and `missing` are the team's
   own spellings so the card can highlight them.
-- A **PBL** post carries `semester` (1–10) and `section`; it is only suggested to a student in the same
+- A **Project** post carries `semester` (1–10) and `section`; it is only suggested to a student in the same
   semester and section (`ml 2`, `ML-2`, `ML2` are the same section). A **study group** carries a window
   in the free-time format (`Thu 17:00-19:00`) and is only suggested when the two of you are actually
   free inside it; `freeTogether` names that overlap. A **hackathon** carries a deadline that is today

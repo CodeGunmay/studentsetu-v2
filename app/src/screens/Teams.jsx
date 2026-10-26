@@ -17,7 +17,7 @@ import Avatar from '../ui/Avatar';
 const TYPES = [
   { value: 'all', label: 'All' },
   { value: 'hackathon', label: 'Hackathons' },
-  { value: 'pbl', label: 'PBL' },
+  { value: 'pbl', label: 'Project' },
   { value: 'study', label: 'Study groups' },
 ];
 
@@ -52,7 +52,7 @@ export default function Teams({ type = 'all', tab: initialTab = 'browse' } = {})
 
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-      <TopBar title="Team Up" subtitle="Hackathons · PBL · study groups" />
+      <TopBar title="Team Up" subtitle="Hackathons · Project · study groups" />
 
       <div className="screen-pad pt-2">
         <Segmented

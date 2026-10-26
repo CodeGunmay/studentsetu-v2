@@ -245,7 +245,7 @@ export default function Profile() {
           <div className="mt-5">
             <SectionHeader
               title="Team Up"
-              subtitle="Who may see you in hackathon, PBL and study-group matches"
+              subtitle="Who may see you in hackathon, Project and study-group matches"
             />
             <TeamUpPrefs />
           </div>

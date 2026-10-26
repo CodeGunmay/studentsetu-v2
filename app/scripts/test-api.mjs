@@ -84,11 +84,11 @@ section('Two-way swap + exchange circle');
 const gBarter = await api.findBarter('python');
 ok('no two-way swap for python', gBarter.swaps.length === 0);
 ok('circle found instead', !!gBarter.circle, gBarter.circle);
-ok('circle is Gunmay -> Ishwar -> Gaurav', gBarter.circle?.people.map((p) => p.name).join('->') === 'Gunmay->Ishwar->Gaurav', gBarter?.circle?.people?.map((p) => p.name));
+ok('circle is Gunmay -> Aman -> Kunal', gBarter.circle?.people.map((p) => p.name).join('->') === 'Gunmay->Aman->Kunal', gBarter?.circle?.people?.map((p) => p.name));
 ok(
   'circle arrows read "X learns skill from Y"',
   gBarter.circle.edges.map((e) => `${e.from} learns ${e.skill} from ${e.to}`).join(' | ') ===
-    'Gunmay learns Python from Ishwar | Ishwar learns DSA from Gaurav | Gaurav learns C++ from Gunmay',
+    'Gunmay learns Python from Aman | Aman learns DSA from Kunal | Kunal learns C++ from Gunmay',
   gBarter.circle?.edges
 );
 ok('circle members exclude me', gBarter.circle.memberIds.join(',') === 'u2,u3');
@@ -136,8 +136,8 @@ ok('owner cannot join own item', !!(await throws(() => api.joinWaitlist('i9'))))
 ok('waitlist only on free items', !!(await throws(() => api.joinWaitlist('i2'))));
 
 const hand = await api.handOff('i9');
-ok('hand-off goes to first in line (Ishwar)', hand.to.name === 'Ishwar', hand.to);
-ok('email shared on hand-off', hand.to.email === 'ishwar@geu.ac.in');
+ok('hand-off goes to first in line (Aman)', hand.to.name === 'Aman', hand.to);
+ok('email shared on hand-off', hand.to.email === 'aman@geu.ac.in');
 ok('item marked unavailable', (await api.getItem('i9')).available === false);
 ok('remaining queue reported', hand.remaining === 1, hand.remaining);
 ok('hand-off on empty queue blocked', !!(await throws(() => api.handOff('i5'))));
@@ -153,7 +153,7 @@ ok('duplicate pending offer blocked', !!(await throws(() => api.requestItem(asha
 ok('cannot request your own item', !!(await throws(() => api.requestItem('i8', 'i1'))));
 ok('free item cannot take a request', !!(await throws(() => api.requestItem('i1', null))));
 
-// Asha received two pending item requests now: from Gunmay (i8 offered) and from Gaurav (r2, i1 offered)
+// Asha received two pending item requests now: from Gunmay (i8 offered) and from Kunal (r2, i1 offered)
 await api.login({ email: 'asha@geu.ac.in', password: '123456' });
 const inbox = await api.getRequests();
 const forNotes = inbox.received.filter((r) => r.itemId !== 'x' && r.item?.id === 'i2');
@@ -284,13 +284,13 @@ ok('contacts stay hidden below consensus', c0.contactsVisible === false && c0.me
 ok('a circle I started is not waiting on me', c0.waitingForMe === false && c0.iInitiated === true);
 ok('asking the same group twice is refused', !!(await throws(() => api.sendCircleRequest(circleSearch.circle.memberIds, 'Python'))));
 
-await api.login({ email: 'ishwar@geu.ac.in', password: '123456' });
-const asIshwar = (await api.getMyCircles()).circles.find((c) => c.id === c0.id);
-ok('the invitee sees it waiting on him', asIshwar.waitingForMe === true && asIshwar.canAnswer === true, asIshwar);
+await api.login({ email: 'aman@geu.ac.in', password: '123456' });
+const asAman = (await api.getMyCircles()).circles.find((c) => c.id === c0.id);
+ok('the invitee sees it waiting on him', asAman.waitingForMe === true && asAman.canAnswer === true, asAman);
 const half = await api.answerCircle(c0.id, true);
 ok('one yes of two is still not a circle', half.circle.status === 'waiting', half.circle.status);
 
-await api.login({ email: 'gaurav@geu.ac.in', password: '123456' });
+await api.login({ email: 'kunal@geu.ac.in', password: '123456' });
 const allYes = await api.answerCircle(c0.id, true);
 ok('the last yes is what makes it active', allYes.circle.status === 'active', allYes.circle.status);
 
@@ -309,7 +309,7 @@ const queueJoin = await api.joinWaitlist('i1');
 ok('joining a queue returns my place', queueJoin.position === 2 && queueJoin.total === 2, queueJoin);
 ok('and names ahead of me', queueJoin.ahead.join(',') === 'Asha', queueJoin.ahead);
 const hand1 = await api.handOff('i9');
-ok('the hand-off names who got it', hand1.to.name === 'Ishwar' && hand1.to.email === 'ishwar@geu.ac.in', hand1.to);
+ok('the hand-off names who got it', hand1.to.name === 'Aman' && hand1.to.email === 'aman@geu.ac.in', hand1.to);
 ok('the queue is emptied with it', (await api.getItem('i9')).waitlistCount === 0, (await api.getItem('i9')).waitlistCount);
 const handAgain = await throws(() => api.handOff('i9'));
 ok('a second hand-off of a taken item is refused', /already been handed over/.test(handAgain || ''), handAgain);

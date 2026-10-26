@@ -351,7 +351,7 @@ export function teamFreeOverlap(me, team) {
 }
 
 /**
- * PBL posts are restricted to a semester/section when the owner sets them;
+ * Project posts are restricted to a semester/section when the owner sets them;
  * anything else is open to every student.
  */
 export function teamEligible(me, team) {

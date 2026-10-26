@@ -1911,7 +1911,7 @@ export default api;
 /* ═══════════════════════════════════════════════════════════ team up (mock) */
 
 /**
- * Team Up — academic teams only: hackathons, PBL teams, study groups.
+ * Team Up — academic teams only: hackathons, Project teams, study groups.
  *
  * MOCK MODE runs the matching rules of CHANGES.md §"Team Up API" against the demo
  * campus. REAL MODE talks to the routes the C++ server is being asked to add, and
@@ -1964,7 +1964,7 @@ function teamView(team, { matchFor = null } = {}) {
   const view = {
     id: team.id,
     type: team.type,
-    typeLabel: { hackathon: 'Hackathon', pbl: 'PBL team', study: 'Study group' }[team.type] || 'Team',
+    typeLabel: { hackathon: 'Hackathon', pbl: 'Project team', study: 'Study group' }[team.type] || 'Team',
     title: team.title,
     description: team.description || '',
     skills: team.skills || [],
@@ -2083,7 +2083,7 @@ export async function getTeams({ type = 'all', q = '', sort = 'match' } = {}) {
 /**
  * GET /api/teams/suggested — at most 5, for me only.
  * A student with "Open to teams" off is never suggested, and neither is anybody
- * ineligible (PBL semester/section) or unavailable (study-group window).
+ * ineligible (Project semester/section) or unavailable (study-group window).
  */
 export async function getTeamSuggestions() {
   if (!USE_MOCK) {
@@ -2295,7 +2295,7 @@ export async function closeTeam(id) {
 /** POST /api/me/teams { openToTeams, interests, semester, section } */
 export async function updateTeamProfile(prefs = {}) {
   const interests = Array.isArray(prefs.interests) ? prefs.interests : String(prefs.interests || '').split(',');
-  // a set, in the order given: "pbl, PBL, sports" is one pick, not three
+  // a set, in the order given: "pbl, Project, sports" is one pick, not three
   const clean = [];
   for (const item of interests) {
     const value = String(item).trim().toLowerCase();

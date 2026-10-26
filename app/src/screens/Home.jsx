@@ -203,7 +203,7 @@ export default function Home() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14.5px] font-extrabold tracking-tight text-slate-900 dark:text-white">Team Up</span>
-                  <span className="block text-[12px] muted">Hackathons · PBL teams · study groups</span>
+                  <span className="block text-[12px] muted">Hackathons · Project teams · study groups</span>
                 </span>
                 {teamMatches.length ? (
                   <span className="shrink-0 rounded-full bg-indigo-600 px-2 py-1 text-[11px] font-extrabold text-white">

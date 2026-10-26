@@ -29,7 +29,7 @@ const inDays = (n) => campusDateAfter(n);
 const world = {
   users: [
     { id: 1, name: 'Gunmay Sharma', email: 'gunmay@geu.ac.in', branch: 'CSE', year: 3, openToTeams: 1, teamInterests: 'hackathon, pbl', semester: 3, section: 'ML-2', verified: 1, rating: 4.7, ratingCount: 27, teaches: 'C++, Public speaking', wants: 'Python, Guitar', freeTime: 'Mon 14:00-18:00, Tue 09:00-11:00, Thu 16:00-19:00', itemsListed: 2, swapsDone: 3 },
-    { id: 2, name: 'Ishwar Prasad', email: 'ishwar@geu.ac.in', branch: 'CSE', year: 4, verified: 1, rating: 4.5, ratingCount: 12, teaches: 'Python, Django', wants: 'C++', freeTime: 'Mon 14:00-17:00, Wed 10:00-12:00', itemsListed: 1, swapsDone: 1 },
+    { id: 2, name: 'Aman Prasad', email: 'aman@geu.ac.in', branch: 'CSE', year: 4, verified: 1, rating: 4.5, ratingCount: 12, teaches: 'Python, Django', wants: 'C++', freeTime: 'Mon 14:00-17:00, Wed 10:00-12:00', itemsListed: 1, swapsDone: 1 },
     { id: 3, name: 'Asha Rawat', email: 'asha@geu.ac.in', branch: 'IT', year: 2, verified: 1, rating: 4.8, ratingCount: 41, teaches: 'DBMS, Excel', wants: 'Public speaking', freeTime: 'Tue 09:00-11:00, Sat 08:00-12:00', itemsListed: 2, swapsDone: 5 },
   ],
   items: [
@@ -45,7 +45,7 @@ const world = {
   ratings: [],
   teams: [
     { id: 41, ownerId: 2, type: 'hackathon', title: 'SIH internal round', description: 'Two days of building before the college round', skills: 'Python, UI design, DBMS', spots: 4, memberIds: '2, 3', deadline: inDays(21), semester: '', section: '', subject: '', timeWindow: '', event: 'Smart India Hackathon', status: 'open', createdAt: Date.now() - 3 * 3600e3 },
-    { id: 42, ownerId: 3, type: 'pbl', title: 'PBL team · 3rd sem ML-2', description: 'Problem-based learning team for the semester project', skills: 'C++', spots: 2, memberIds: '3', deadline: '', semester: 3, section: 'ML-2', subject: '', timeWindow: '', event: '', status: 'open', createdAt: Date.now() - 3600e3 },
+    { id: 42, ownerId: 3, type: 'pbl', title: 'Project team · 3rd sem ML-2', description: 'Problem-based learning team for the semester project', skills: 'C++', spots: 2, memberIds: '3', deadline: '', semester: 3, section: 'ML-2', subject: '', timeWindow: '', event: '', status: 'open', createdAt: Date.now() - 3600e3 },
     { id: 43, ownerId: 2, type: 'study', title: 'DBMS revision group', description: 'Past papers, Thursday evenings', skills: 'DBMS', spots: 3, memberIds: '2', deadline: '', semester: '', section: '', subject: 'DBMS', timeWindow: 'Thu 17:00-19:00', event: '', status: 'open', createdAt: Date.now() - 6 * 3600e3 },
   ],
   tutorListings: [{ id: 31, ownerId: 3, subject: 'DBMS', pricePerHour: 250, description: '7th sem focus, past papers', active: 1, rating: 4.8, ratingCount: 41 }],

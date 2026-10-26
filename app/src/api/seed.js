@@ -58,8 +58,8 @@ export function createSeed() {
     },
     {
       id: 'u2',
-      name: 'Ishwar',
-      email: 'ishwar@geu.ac.in',
+      name: 'Aman',
+      email: 'aman@geu.ac.in',
       password: '123456',
       branch: 'CSE',
       year: 4,
@@ -74,8 +74,8 @@ export function createSeed() {
     },
     {
       id: 'u3',
-      name: 'Gaurav',
-      email: 'gaurav@geu.ac.in',
+      name: 'Kunal',
+      email: 'kunal@geu.ac.in',
       password: '123456',
       branch: 'CSE',
       year: 2,
@@ -367,7 +367,7 @@ export function createSeed() {
     u.baseCount = u.ratingCount || 0;
   });
 
-  // Team Up — academic only: a hackathon, a PBL team, a study group. Deadlines
+  // Team Up — academic only: a hackathon, a Project team, a study group. Deadlines
   // are written relative to "now" so the demo never shows an expired post.
   const isoDay = (days) => campusDateAfter(days, clock);
   const teams = [
@@ -390,7 +390,7 @@ export function createSeed() {
       id: 'tm2',
       ownerId: 'u3',
       type: 'pbl',
-      title: 'PBL team · 3rd sem ML-2',
+      title: 'Project team · 3rd sem ML-2',
       description: 'Problem-based learning team for the ML-2 section. Need one person who can write the C++ part of the submission.',
       skills: ['C++'],
       spots: 2,

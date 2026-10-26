@@ -1,7 +1,7 @@
 # StudentSetu 🌉
 
 A campus bridge app for Graphic Era students: **swap skills**, **hire peer tutors**, **give away,
-barter or sell your stuff**, and **form academic teams** (hackathons, PBL groups, study groups) — one
+barter or sell your stuff**, and **form academic teams** (hackathons, Project groups, study groups) — one
 mobile-first PWA. React + Tailwind + lucide-react, hooks
 only, no paid services, no third-party APIs. Every byte on screen comes from one module
 (`src/api/index.js`), which today runs an in-memory mock database and tomorrow talks to the real
@@ -56,7 +56,7 @@ no deploy of a broken-by-configuration bundle, and no demo data quietly standing
 | command | asserts | needs |
 | --- | --- | --- |
 | `npm run test:mock` | **164** business rules of the shipped `api` module in mock mode (skills, waitlists, hand-offs, circles, ratings, verification, withdrawal, withheld fields) — including a measured proof that a demo session issues **no request at all** | — |
-| `npm run test:teams` | **137** Team Up rules on the mock: skill equality and the 50 % similarity bar, `score = matched/required`, PBL semester + section, study-group free-time overlap, the never-suggest list, ≤ 5 ranked suggestions, one application per team, last-seat auto-close, deadlines, contacts revealed only after acceptance, and every rule the post form shares with the mock | — |
+| `npm run test:teams` | **137** Team Up rules on the mock: skill equality and the 50 % similarity bar, `score = matched/required`, Project semester + section, study-group free-time overlap, the never-suggest list, ≤ 5 ranked suggestions, one application per team, last-seat auto-close, deadlines, contacts revealed only after acceptance, and every rule the post form shares with the mock | — |
 | `npm run test:contract` | **153** checks that the *real* code path speaks the C++ dialect: routes, ids, list encoding, sort words, flag encodings, wrapper queues, `409` conflicts, `null` vs `""`, bearer tokens, the eight `/api/teams*` routes, and that no demo fallback exists | — |
 | `npm run test:sw` | **19** rules of `public/sw.js`: v1 cache purged, `/api` and any `Authorization` request never intercepted, offline fallback for navigations only | — |
 | `npm run test:ui` | **106** steps that render the actual screens in jsdom and click through them: a circle reaching consensus while the screen watches on its own timer, and the whole Team Up tab (browse → post → apply → accept → contact) | — |
@@ -117,10 +117,10 @@ measures the latter, and the route-coverage line at its end says which routes it
   sent, answer or cancel a circle, rate an accepted exchange (once per person, and it moves their
   average). A team application is answered by whoever posted the team; the row a student sent says
   *waiting*, never *declined*, until the owner really declines it.
-- **Team Up** — hackathons, PBL teams and study groups on one board (filter by type, search, sort by
+- **Team Up** — hackathons, Project teams and study groups on one board (filter by type, search, sort by
   match / newest / deadline). A card shows seats left, the deadline, your matched and missing skills,
   and for a study group the window you are both free in. Posting asks only for the fields that type
-  needs (a hackathon a date, a PBL team semester and section, a study group a subject and a time
+  needs (a hackathon a date, a Project team semester and section, a study group a subject and a time
   window), validates them inline under the field that broke the rule, and never auto-messages anyone.
   Joining takes a note of ≤ 200 characters. The owner's email — and yours, in their queue — appears
   only once an application is accepted. A post closes itself when its last seat is taken or its

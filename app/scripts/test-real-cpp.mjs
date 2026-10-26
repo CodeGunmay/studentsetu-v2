@@ -34,7 +34,7 @@ r=await tryit(()=>api.getMyItems()); ok('my items', r.v && JSON.stringify(r.v).i
 r=await tryit(()=>api.requestItem('2', String(myId))); ok('barter offer with my item', !r.e, r);
 
 console.log('-- skills');
-r=await tryit(()=>api.findBarter('python')); ok('barter python -> circle Gunmay,Ishwar,Gaurav', r.v && JSON.stringify(r.v.circle||{}).includes('Ishwar') && JSON.stringify(r.v.circle||{}).includes('Gaurav'), r.v);
+r=await tryit(()=>api.findBarter('python')); ok('barter python -> circle Gunmay,Aman,Kunal', r.v && JSON.stringify(r.v.circle||{}).includes('Aman') && JSON.stringify(r.v.circle||{}).includes('Kunal'), r.v);
 const circleRes=r.v; console.log('   barter:', JSON.stringify(r.v).slice(0,400));
 const ids = circleRes?.circle?.memberIds || circleRes?.circle?.people?.map(p=>p.id).filter(x=>x!=='1');
 r=await tryit(()=>api.sendCircleRequest(ids,'python')); ok('send circle request', !r.e, r);
@@ -44,9 +44,9 @@ r=await tryit(()=>api.requestTutor(tutorId)); ok('request tutor', !r.e, r);
 r=await tryit(()=>api.addTeaching({subject:'DSA',description:'Trees and graphs',pricePerHour:90})); ok('add teaching', !r.e, r);
 r=await tryit(()=>api.getMyTeaching()); ok('my teaching', r.v && JSON.stringify(r.v).includes('DSA'), r);
 r=await tryit(()=>api.setFreeTime(['Mon 15:00-16:30','Wed 09:00-11:00'])); ok('set free time', !r.e, r);
-r=await tryit(()=>api.getMeet('2')); ok('common time with Ishwar', r.v && JSON.stringify(r.v).includes('15:00'), r);
-r=await tryit(()=>api.getTopTutors(3)); ok('top tutors', r.v && JSON.stringify(r.v).includes('Ishwar'), r);
-r=await tryit(()=>api.getStudent('2')); ok('student profile, no email', r.v && r.v.name==='Ishwar' && !JSON.stringify(r.v).includes('@geu'), r);
+r=await tryit(()=>api.getMeet('2')); ok('common time with Aman', r.v && JSON.stringify(r.v).includes('15:00'), r);
+r=await tryit(()=>api.getTopTutors(3)); ok('top tutors', r.v && JSON.stringify(r.v).includes('Aman'), r);
+r=await tryit(()=>api.getStudent('2')); ok('student profile, no email', r.v && r.v.name==='Aman' && !JSON.stringify(r.v).includes('@geu'), r);
 
 console.log('-- activity');
 r=await tryit(()=>api.getRequests()); ok('requests inbox', r.v && (r.v.received||r.v.inbox), r); 
@@ -55,25 +55,25 @@ const sent=(await api.getRequests()).sent; const tutorReq=sent.find(x=>/paid|tut
 r=await tryit(()=>api.cancelRequest(tutorReq?.id)); ok('cancel my own pending request', !r.e, r);
 
 console.log('-- other users');
-await tryit(()=>as('ishwar@geu.ac.in'));
-r=await tryit(()=>api.getMyCircles()); ok('Ishwar sees circle waiting for him', r.v && JSON.stringify(r.v).includes('waiting'), r);
+await tryit(()=>as('aman@geu.ac.in'));
+r=await tryit(()=>api.getMyCircles()); ok('Aman sees circle waiting for him', r.v && JSON.stringify(r.v).includes('waiting'), r);
 const cid=(r.v?.circles||r.v)?.[0]?.id;
-r=await tryit(()=>api.answerCircle(cid,true)); ok('Ishwar says yes', !r.e, r);
+r=await tryit(()=>api.answerCircle(cid,true)); ok('Aman says yes', !r.e, r);
 const inbox=(await api.getRequests()).received; const buyReq=inbox.find(x=>JSON.stringify(x).includes('Let Us C++'));
-r=await tryit(()=>api.acceptRequest(buyReq?.id)); ok('Ishwar accepts buy request', !r.e, r);
+r=await tryit(()=>api.acceptRequest(buyReq?.id)); ok('Aman accepts buy request', !r.e, r);
 ok('accept reply: contact is the buyer (other participant), read from the real reply', r.v?.contact?.email==='gunmay@geu.ac.in' && r.v?.contact?.id===r.v?.request?.other?.id, r.v?.contact);
 ok('accept reply: counts the real server does not send stay unknown', r.v?.declinedOthers===undefined && r.v?.declinedApplicants===undefined, r.v);
 r=await tryit(()=>api.acceptRequest(buyReq?.id)); ok('second accept refused', !!r.e, r);
-await tryit(()=>as('gaurav@geu.ac.in'));
-r=await tryit(()=>api.answerCircle(cid,true)); ok('Gaurav says yes -> circle active', !r.e && JSON.stringify(r.v).includes('active'), r);
-r=await tryit(()=>api.handOff('1')); ok('Gaurav hands off calculator', !r.e, r);
+await tryit(()=>as('kunal@geu.ac.in'));
+r=await tryit(()=>api.answerCircle(cid,true)); ok('Kunal says yes -> circle active', !r.e && JSON.stringify(r.v).includes('active'), r);
+r=await tryit(()=>api.handOff('1')); ok('Kunal hands off calculator', !r.e, r);
 r=await tryit(()=>api.handOff('1')); ok('second hand-off refused', !!r.e, r);
 await tryit(()=>as('gunmay@geu.ac.in'));
 const acc=(await api.getRequests()).sent.find(x=>JSON.stringify(x).includes('Let Us C++'));
-ok('Gunmay sees accepted with contact', acc && JSON.stringify(acc).includes('ishwar@geu.ac.in'), acc);
+ok('Gunmay sees accepted with contact', acc && JSON.stringify(acc).includes('aman@geu.ac.in'), acc);
 r=await tryit(()=>api.rateRequest(acc?.id,5)); ok('rate accepted', !r.e, r);
 r=await tryit(()=>api.rateRequest(acc?.id,5)); ok('rate twice refused', !!r.e, r);
-r=await tryit(()=>api.getMyCircles()); ok('circle active, emails shown', JSON.stringify(r.v).includes('active') && JSON.stringify(r.v).includes('gaurav@geu.ac.in'), r);
+r=await tryit(()=>api.getMyCircles()); ok('circle active, emails shown', JSON.stringify(r.v).includes('active') && JSON.stringify(r.v).includes('kunal@geu.ac.in'), r);
 r=await tryit(()=>api.resetDemo()); ok('demo reset refused in real mode', !!r.e, r);
 await tryit(()=>api.logout()); r=await tryit(()=>api.getMe()); ok('after logout, getMe fails', !!r.e, r);
 console.log('-- Team Up switched off in real mode');

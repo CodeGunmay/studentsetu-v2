@@ -76,7 +76,7 @@ export const TEAM_STYLE = {
     solid: 'bg-indigo-500',
   },
   pbl: {
-    label: 'PBL',
+    label: 'Project',
     chip: 'bg-teal-50 text-teal-700 ring-teal-200 dark:bg-teal-500/10 dark:text-teal-300 dark:ring-teal-500/25',
     dot: 'bg-teal-500',
     solid: 'bg-teal-500',
@@ -91,7 +91,7 @@ export const TEAM_STYLE = {
 
 export const TEAM_INTERESTS = [
   { value: 'hackathon', label: 'Hackathons' },
-  { value: 'pbl', label: 'PBL' },
+  { value: 'pbl', label: 'Project' },
   { value: 'study', label: 'Study groups' },
 ];
 

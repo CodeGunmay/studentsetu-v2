@@ -66,7 +66,7 @@ export default function PostTeam({ type = 'hackathon' } = {}) {
 
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-      <TopBar title="Post a team" subtitle="Hackathon · PBL · study group" onBack={pop} right={<span />} />
+      <TopBar title="Post a team" subtitle="Hackathon · Project · study group" onBack={pop} right={<span />} />
 
       <div className="no-bar min-h-0 flex-1 overflow-y-auto px-4 pb-10 pt-3">
         <form onSubmit={submit} className="space-y-4" noValidate>

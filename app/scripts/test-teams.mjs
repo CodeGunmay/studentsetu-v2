@@ -49,13 +49,13 @@ await login('gunmay@geu.ac.in');
 const seed = createSeed();
 const byId = (id) => seed.users.find((u) => u.id === id);
 ok('three seeded teams exist', seed.teams.length === 3, seed.teams.map((t) => t.id));
-ok('one hackathon, one PBL, one study group', ['hackathon', 'pbl', 'study'].every((t) => seed.teams.some((x) => x.type === t)), seed.teams.map((t) => t.type));
+ok('one hackathon, one Project, one study group', ['hackathon', 'pbl', 'study'].every((t) => seed.teams.some((x) => x.type === t)), seed.teams.map((t) => t.type));
 ok('the hackathon post is “SIH internal round”', seed.teams.some((t) => t.title === 'SIH internal round'));
-ok('the PBL post is “PBL team · 3rd sem ML-2”', seed.teams.some((t) => t.title === 'PBL team · 3rd sem ML-2'));
+ok('the Project post is “Project team · 3rd sem ML-2”', seed.teams.some((t) => t.title === 'Project team · 3rd sem ML-2'));
 ok('the study post is “DBMS revision group”', seed.teams.some((t) => t.title === 'DBMS revision group'));
 ok('the named student is on: Gunmay is open to teams', byId('u1').openToTeams === true);
 ok('…and has picked two kinds', byId('u1').teamInterests.join('|') === 'hackathon|pbl', byId('u1').teamInterests);
-ok('…plus the semester and section PBL needs', byId('u1').semester === 3 && byId('u1').section === 'ML-2');
+ok('…plus the semester and section Project needs', byId('u1').semester === 3 && byId('u1').section === 'ML-2');
 ok('every other seeded student stays out of matching', seed.users.filter((u) => u.id !== 'u1').every((u) => u.openToTeams !== true));
 ok('a seeded spot count is open seats, so the owner is not one of them', seed.teams.find((t) => t.id === 'tm1').spots - seed.teams.find((t) => t.id === 'tm1').members.length === 2);
 
@@ -73,7 +73,7 @@ ok('no required skills means a score of 0, not a perfect match', scoreTeamSkills
 ok('the missing half is reported too', scoreTeamSkills(['Python', 'DBMS'], ['Python']).missing.join('|') === 'DBMS');
 
 /* --------------------------------------------------------------- eligibility */
-section('Eligibility: PBL is a class list, a study group is a calendar');
+section('Eligibility: Project is a class list, a study group is a calendar');
 const pbl = { type: 'pbl', skills: ['C++'], spots: 2, filled: 1, semester: 3, section: 'ML-2', status: 'open' };
 ok('same semester and section: eligible', teamEligible({ semester: 3, section: 'ML-2', freeTime: [] }, pbl) === true);
 ok('“ml 2” is the same section as “ML-2”', cleanSection('ml 2') === cleanSection('ML-2') && teamEligible({ semester: 3, section: 'ml 2' }, pbl) === true);
@@ -164,12 +164,12 @@ ok('never more than five', gunmay.teams.length <= 5, gunmay.teams.length);
 ok('the best-scoring one is on top', gunmay.teams[0].id === 'tm2', gunmay.teams.map((t) => `${t.id}:${t.match.score}`));
 ok('a match line is there to print', /match \d+ of \d+ skills/.test(gunmay.teams[0].match.label), gunmay.teams[0].match.label);
 
-await login('gaurav@geu.ac.in');
+await login('kunal@geu.ac.in');
 ok('a student with the switch off is suggested nothing', (await api.getTeamSuggestions()).teams.length === 0);
-const gauravBrowse = await api.getTeams();
-ok('…but the board itself is still readable for him, his own post aside', gauravBrowse.teams.length === 2 && !gauravBrowse.teams.some((t) => t.id === 'tm2'), gauravBrowse.teams.map((t) => t.id));
+const kunalBrowse = await api.getTeams();
+ok('…but the board itself is still readable for him, his own post aside', kunalBrowse.teams.length === 2 && !kunalBrowse.teams.some((t) => t.id === 'tm2'), kunalBrowse.teams.map((t) => t.id));
 
-await login('ishwar@geu.ac.in');
+await login('aman@geu.ac.in');
 const owner = await api.getTeamSuggestions();
 ok('your own post is never suggested to you', !owner.teams.some((t) => t.id === 'tm1'), owner.teams.map((t) => t.id));
 const memberOf = await api.getTeam('tm1');
@@ -178,43 +178,43 @@ ok('nor a team you are already in', memberOf.canApply === false && memberOf.isMi
 /* ------------------------------------------------------------- applications */
 section('Applying: once per team, never to yourself, never to a dead post');
 await reset();
-await login('gaurav@geu.ac.in');
+await login('kunal@geu.ac.in');
 const asked = await api.applyToTeam('tm1', 'I can present');
 ok('an application is a normal request row', asked.request.type === 'team' && asked.request.typeLabel === 'Team', asked.request);
-ok('it is addressed to the owner', /Ishwar/.test(asked.request.other?.name || ''), asked.request.other?.name);
+ok('it is addressed to the owner', /Aman/.test(asked.request.other?.name || ''), asked.request.other?.name);
 const again = await grabs(() => api.applyToTeam('tm1'));
 ok('a second application to the same team is refused', /already asked/i.test(again?.message || ''), again?.message);
-await login('ishwar@geu.ac.in');
+await login('aman@geu.ac.in');
 const ownerApply = await grabs(() => api.applyToTeam('tm1'));
 ok('the owner cannot apply to their own team', /You run this team/.test(ownerApply?.message || ''), ownerApply?.message);
 ok('…and gets a 403-shaped message, not a stack', ownerApply?.message && !ownerApply.stack?.includes('undefined'), ownerApply?.message);
 
 const queue = await api.getMyTeams();
 const tm1 = queue.teams.find((t) => t.id === 'tm1');
-ok('the owner sees the applicant, and the skills that do not match', /Gaurav/.test(tm1.applicants[0].other.name) && tm1.applicants[0].matched.length === 0, tm1.applicants[0]?.matched);
+ok('the owner sees the applicant, and the skills that do not match', /Kunal/.test(tm1.applicants[0].other.name) && tm1.applicants[0].matched.length === 0, tm1.applicants[0]?.matched);
 ok('the queue says how many are waiting', tm1.pendingCount === 1, tm1.pendingCount);
 
 await login('asha@geu.ac.in');
 await api.applyToTeam('tm1', 'I can do the front end');
-await login('ishwar@geu.ac.in');
+await login('aman@geu.ac.in');
 ok('one team, two applicants, both pending', (await api.getMyTeams()).teams.find((t) => t.id === 'tm1').pendingCount === 2);
 const accepted = await api.acceptRequest(tm1.applicants[0].id);
-ok('accepting reveals the applicant’s email', accepted.contact?.email === 'gaurav@geu.ac.in', accepted.contact);
+ok('accepting reveals the applicant’s email', accepted.contact?.email === 'kunal@geu.ac.in', accepted.contact);
 const afterAccept = await api.getTeam('tm1');
 ok('the team gained a member', afterAccept.filled === 3, afterAccept.filled);
 ok('it is not full yet, so it stays open', afterAccept.closed === false && afterAccept.spotsLeft === 1);
-await login('gaurav@geu.ac.in');
+await login('kunal@geu.ac.in');
 const twiceAccepted = await grabs(() => api.applyToTeam('tm1'));
 ok('an accepted student cannot apply again', /already (on|in) this team/i.test(twiceAccepted?.message || ''), twiceAccepted?.message);
 
 /* ------------------------------------------- the last seat closes the post */
 section('The last seat fills: the post closes and the rest are declined');
 await reset();
-await login('gaurav@geu.ac.in');
+await login('kunal@geu.ac.in');
 const ask1 = await api.applyToTeam('tm3', 'first');
 await login('asha@geu.ac.in');
 const ask2 = await api.applyToTeam('tm3', 'second');
-await login('ishwar@geu.ac.in');
+await login('aman@geu.ac.in');
 const ask3 = await api.applyToTeam('tm3', 'third');
 await login('ravi@geu.ac.in');
 const mine3 = (await api.getMyTeams()).teams.find((t) => t.id === 'tm3');
@@ -229,21 +229,21 @@ ok('and declines whoever was still waiting', last.declinedOthers === 1, last.dec
 const leftOver = await api.getMyTeams();
 const statuses = leftOver.teams.find((t) => t.id === 'tm3').applicants.map((a) => `${a.other?.name}:${a.status}`).sort().join('|');
 ok('the third student ends up declined, not left hanging', /:declined/.test(statuses) && /:accepted/.test(statuses), statuses);
-const cancelledRow = await (await login('gaurav@geu.ac.in'), grabs(() => api.cancelRequest(ask1.request.id)));
+const cancelledRow = await (await login('kunal@geu.ac.in'), grabs(() => api.cancelRequest(ask1.request.id)));
 ok('a declined row cannot be withdrawn afterwards', !!cancelledRow, cancelledRow?.message);
-const gauravSeen = await api.getTeam('tm3');
-ok('a declined student is told so on the post itself', gauravSeen.closed === true && gauravSeen.applied === 'declined', [gauravSeen.closed, gauravSeen.applied]);
+const kunalSeen = await api.getTeam('tm3');
+ok('a declined student is told so on the post itself', kunalSeen.closed === true && kunalSeen.applied === 'declined', [kunalSeen.closed, kunalSeen.applied]);
 
 /* --------------------------------------------------- closing and deadlines */
 section('Closing a post, and a deadline that passed');
 await reset();
-await login('ishwar@geu.ac.in');
+await login('aman@geu.ac.in');
 const closedNow = await api.closeTeam('tm1');
 ok('the owner closes their own post', closedNow.status === 'closed' && closedNow.closed === true);
 ok('closing declines the pending asks and says how many', closedNow.declinedApplicants === 0, closedNow.declinedApplicants);
 const twiceClosed = await grabs(() => api.closeTeam('tm1'));
 ok('closing twice is refused', /already closed/i.test(twiceClosed?.message || ''), twiceClosed?.message);
-await login('gaurav@geu.ac.in');
+await login('kunal@geu.ac.in');
 const notMine = await grabs(() => api.closeTeam('tm3'));
 ok('nobody else can close it', /Only the person who posted/.test(notMine?.message || ''), notMine?.message);
 const browseAfter = await api.getTeams();
@@ -252,7 +252,7 @@ const gone = await grabs(() => api.applyToTeam('tm1'));
 ok('and refuses new applications', /closed/i.test(gone?.message || ''), gone?.message);
 
 await reset();
-await login('gaurav@geu.ac.in');
+await login('kunal@geu.ac.in');
 const pastErr = await grabs(() => api.postTeam({ type: 'hackathon', title: 'Yesterday’s round', skills: ['Python'], spots: 2, deadline: dayAfter(-2) }));
 ok('with the message the form shows', /today or later/i.test(pastErr?.message || ''), pastErr?.message);
 const seedPast = await api.getTeam('tm1');
@@ -263,24 +263,24 @@ ok('a post whose deadline passed is not listed', listAfter.teams.every((t) => !t
 /* --------------------------------------------------- privacy of the contact */
 section('Contacts: nothing before yes, the other person after');
 await reset();
-await login('gaurav@geu.ac.in');
+await login('kunal@geu.ac.in');
 const before = await api.getTeam('tm1');
 ok('an owner’s email is not on the page before you ask', before.ownerContact === null && before.owner.email === undefined, [before.ownerContact, before.owner.email]);
 await api.applyToTeam('tm1', 'hello');
 const pending = await api.getTeam('tm1');
 ok('nor while the ask is pending', pending.ownerContact === null, pending.ownerContact);
-await login('ishwar@geu.ac.in');
+await login('aman@geu.ac.in');
 const tm1queue = (await api.getMyTeams()).teams.find((t) => t.id === 'tm1');
-const acceptGaurav = await api.acceptRequest(tm1queue.applicants[0].id);
-ok('accepting gives the owner the applicant’s email', acceptGaurav.contact?.email === 'gaurav@geu.ac.in', acceptGaurav.contact);
-await login('gaurav@geu.ac.in');
+const acceptKunal = await api.acceptRequest(tm1queue.applicants[0].id);
+ok('accepting gives the owner the applicant’s email', acceptKunal.contact?.email === 'kunal@geu.ac.in', acceptKunal.contact);
+await login('kunal@geu.ac.in');
 const after = await api.getTeam('tm1');
-ok('and the applicant gets the owner’s email back', after.ownerContact?.email === 'ishwar@geu.ac.in', after.ownerContact);
+ok('and the applicant gets the owner’s email back', after.ownerContact?.email === 'aman@geu.ac.in', after.ownerContact);
 const activity = await api.getRequests();
 const sentTeam = activity.sent.find((r) => r.type === 'team');
-ok('the Activity row says where the contact came from', sentTeam.contactVisible === true && sentTeam.otherContact?.email === 'ishwar@geu.ac.in', sentTeam.otherContact);
-const receivedTeam = (await (await login('ishwar@geu.ac.in'), api.getRequests())).received.find((r) => r.type === 'team');
-ok('on both sides, and each names the other person', /Gaurav/.test(receivedTeam.other.name) && receivedTeam.otherContact?.email === 'gaurav@geu.ac.in', receivedTeam.otherContact);
+ok('the Activity row says where the contact came from', sentTeam.contactVisible === true && sentTeam.otherContact?.email === 'aman@geu.ac.in', sentTeam.otherContact);
+const receivedTeam = (await (await login('aman@geu.ac.in'), api.getRequests())).received.find((r) => r.type === 'team');
+ok('on both sides, and each names the other person', /Kunal/.test(receivedTeam.other.name) && receivedTeam.otherContact?.email === 'kunal@geu.ac.in', receivedTeam.otherContact);
 ok('a team row can be rated like any other exchange', receivedTeam.canRate === true);
 
 /* --------------------------------------------------------- the browse board */
@@ -297,7 +297,7 @@ ok('the deadline sort puts the dated post first', byDeadline.teams[0].id === 'tm
 const byNew = await api.getTeams({ sort: 'new' });
 ok('the newest post is first on “new”', byNew.teams[0].id === 'tm3', byNew.teams.map((t) => t.id));
 const card = all3.teams.find((t) => t.id === 'tm1');
-ok('a card knows the owner, the seats and the kind', /Ishwar/.test(card.owner.name) && card.spotsLeft === 2 && card.typeLabel === 'Hackathon', [card.owner?.name, card.spotsLeft, card.typeLabel]);
+ok('a card knows the owner, the seats and the kind', /Aman/.test(card.owner.name) && card.spotsLeft === 2 && card.typeLabel === 'Hackathon', [card.owner?.name, card.spotsLeft, card.typeLabel]);
 ok('it shows which of my skills count', card.match.matched.join('|') === 'DBMS', card.match.matched);
 ok('and which do not', card.match.missing.join('|') === 'Python|UI design', card.match.missing);
 ok('no student’s email rides on a browse row', all3.teams.every((t) => t.owner?.email === undefined && t.members.every((m) => m.email === undefined)));
@@ -307,7 +307,7 @@ section('Posting: the form rules and the mock agree');
 const empty = validateTeamDraft({ type: '', title: '', skills: [], spots: 0 });
 ok('an empty draft fails on type, title, skills and spots', ['type', 'title', 'skills', 'spots'].every((f) => empty[f]), empty);
 ok('a hackathon needs a deadline', !!validateTeamDraft({ type: 'hackathon', title: 'X', skills: ['a'], spots: 2 }).deadline);
-ok('PBL needs semester and section', ['semester', 'section'].every((f) => validateTeamDraft({ type: 'pbl', title: 'X', skills: ['a'], spots: 2 })[f]));
+ok('Project needs semester and section', ['semester', 'section'].every((f) => validateTeamDraft({ type: 'pbl', title: 'X', skills: ['a'], spots: 2 })[f]));
 ok('a study group needs a subject and a real window', ['subject', 'timeWindow'].every((f) => validateTeamDraft({ type: 'study', title: 'X', skills: ['a'], spots: 2 })[f]));
 ok('“Thu 5pm” is not the free-time format', !!validateTeamDraft({ type: 'study', title: 'X', skills: ['a'], spots: 2, subject: 'DBMS', timeWindow: 'Thu 5pm' }).timeWindow);
 ok('“Thu 17:00-19:00” is', !validateTeamDraft({ type: 'study', title: 'X', skills: ['a'], spots: 2, subject: 'DBMS', timeWindow: 'Thu 17:00-19:00' }).timeWindow);
@@ -325,10 +325,10 @@ ok('a datetime from an <input type=date> is cut to a day', cleaned.deadline === 
 ok('an event name survives for a hackathon', cleaned.event === 'SIH');
 
 await reset();
-await login('gaurav@geu.ac.in');
+await login('kunal@geu.ac.in');
 const madeErr = await grabs(() => api.postTeam({ type: 'pbl', title: 'Needs a section', skills: ['C++'], spots: 2, semester: 3 }));
 ok('the mock refuses with the same field the form would highlight', madeErr?.field === 'section', { field: madeErr?.field, message: madeErr?.message });
-const made = await api.postTeam({ type: 'pbl', title: 'C++ PBL crew', description: 'Weekend build', skills: ['C++', 'Git'], spots: 2, semester: 3, section: 'ML-2' });
+const made = await api.postTeam({ type: 'pbl', title: 'C++ Project crew', description: 'Weekend build', skills: ['C++', 'Git'], spots: 2, semester: 3, section: 'ML-2' });
 ok('a posted team is yours and already has you in it', made.isMine === true && made.filled === 1 && made.spots === 3, [made.isMine, made.filled, made.spots]);
 ok('and it has exactly the open seats you asked for', made.spotsLeft === 2, made.spotsLeft);
 const listed = await api.getTeams();
@@ -350,7 +350,7 @@ const onErr = await grabs(() => api.updateTeamProfile({ openToTeams: true, inter
 ok('switching on with no kind picked is refused on the field', onErr?.field === 'interests', onErr?.field);
 const semErr = await grabs(() => api.updateTeamProfile({ openToTeams: true, interests: ['pbl'], semester: 44 }));
 ok('a semester of 44 is refused on its own field', semErr?.field === 'semester', semErr?.field);
-const junk = await api.updateTeamProfile({ openToTeams: true, interests: ['pbl', 'sports', 'PBL', ''], semester: '3', section: ' ml-2 ' });
+const junk = await api.updateTeamProfile({ openToTeams: true, interests: ['pbl', 'sports', 'Project', ''], semester: '3', section: ' ml-2 ' });
 ok('unknown kinds are dropped, duplicates too', junk.teamInterests.join('|') === 'pbl', junk.teamInterests);
 ok('the semester becomes a number and the section is trimmed', junk.semester === 3 && junk.section === 'ml-2', junk);
 await login('gunmay@geu.ac.in');
@@ -364,7 +364,7 @@ ok('switching back on takes what the client sends', backOn.openToTeams === true 
 await login('gunmay@geu.ac.in');
 ok('and turning a student off changes nothing about anyone else’s matches', (await api.getTeamSuggestions()).teams.length === beforeOff);
 const pblSeen = await api.getTeamSuggestions();
-ok('PBL suggestions respect the semester and section on the profile', pblSeen.teams.every((t) => t.type !== 'pbl' || (t.semester === 3 && cleanSection(t.section) === cleanSection('ML-2'))), pblSeen.teams.map((t) => [t.type, t.semester, t.section]));
+ok('Project suggestions respect the semester and section on the profile', pblSeen.teams.every((t) => t.type !== 'pbl' || (t.semester === 3 && cleanSection(t.section) === cleanSection('ML-2'))), pblSeen.teams.map((t) => [t.type, t.semester, t.section]));
 
 /* ------------------------------------------------------------------- counts */
 section('Every kind of row keeps its own vocabulary');
@@ -378,7 +378,7 @@ await login('ravi@geu.ac.in');
 const memberAsk = await grabs(() => api.applyToTeam('tm1'));
 ok('a student already on a team cannot apply to it', /already in this team/i.test(memberAsk?.message || ''), memberAsk?.message);
 await login('asha@geu.ac.in');
-await login('ishwar@geu.ac.in');
+await login('aman@geu.ac.in');
 const received = (await api.getRequests()).received.filter((r) => r.type === 'team').at(-1);
 ok('a received ask is the other way round', received.canRespond === true && received.canCancel === false, received);
 ok('and it mentions the person, not the item', /^Team · /.test(received.title) && /wants to join/.test(received.subtitle), [received.title, received.subtitle]);

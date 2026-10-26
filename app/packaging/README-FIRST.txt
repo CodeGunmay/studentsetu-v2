@@ -14,7 +14,7 @@ What you will see, and why it says so
   the phone carries a "Demo · sample data" mark and every rating count ends in
   "(n · demo)". That is deliberate: this bundle cannot share anything between two
   visitors, and the mark is where a reviewer should look first.
-  Team Up (hackathons, PBL teams, study groups) IS in this build, matched against
+  Team Up (hackathons, Project teams, study groups) IS in this build, matched against
   the same seeded campus. In a real-mode build it is off unless the deployer sets
   VITE_TEAMUP_API="true", because those eight /api/teams routes are proposed in
   CHANGES.md section 7 and no C++ server answers them yet — off means no fifth

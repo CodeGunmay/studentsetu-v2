@@ -35,7 +35,7 @@
   VITE_DEMO_HINTS = "false"
   VITE_SHOW_DEV_OTP = "false"
 
-  # Team Up (hackathons · PBL · study groups) is a separate switch — see CHANGES.md §7.
+  # Team Up (hackathons · Project · study groups) is a separate switch — see CHANGES.md §7.
   # Pinned "false" so that whoever flips VITE_USE_MOCK to "false" gets a deploy with no
   # Team Up at all until the /api/teams routes exist, rather than a tab that errors.
   # The demo build above shows Team Up regardless, because the mock answers it locally.
