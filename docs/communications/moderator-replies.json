@@ -1,0 +1,41 @@
+{
+  "status": "DRAFT â€” moderator workflow and reply channel [to be decided]",
+  "reasons": {
+    "scam": {
+      "acknowledgement": "We received your report about [content]. Weâ€™ll review it for misleading claims or attempts to take money or items unfairly. Reference: [report reference].",
+      "removed": "We reviewed your report and removed [content] because [specific misleading claim or conduct]. Thank you for bringing it to our attention.",
+      "no-action": "We reviewed [content]. The information available did not establish a scam, so we have not removed it. If you have more details, contact [support email] with [report reference].",
+      "reported-student-after-removal": "We removed [content] because [specific claim or conduct] broke our rule against scams. If you think we misunderstood, explain what happened at [support email]. Do not send passwords or sign-in codes."
+    },
+    "harassment": {
+      "acknowledgement": "We received your report about unwanted or abusive behaviour involving [content or interaction]. Weâ€™ll review the details. You can use block to hide unwanted interactions.",
+      "removed": "We reviewed your report and removed [content] because it contained [specific abusive or targeted behaviour]. Thank you for reporting it.",
+      "no-action": "We reviewed the information provided and did not find enough evidence of a rule violation to take action. This does not mean you must continue the interaction. You can block the student or send more details to [support email].",
+      "reported-student-after-removal": "We removed [content] because [specific wording or behaviour] broke our rule against harassment. Keep interactions respectful and respect requests to stop contact. Questions can be sent to [support email]."
+    },
+    "impersonation": {
+      "acknowledgement": "We received your report that [profile or content] may be pretending to be someone else. Weâ€™ll review the information provided. Please do not send anyoneâ€™s password or sign-in code.",
+      "removed": "We reviewed your report and removed [profile content or listing] because it falsely represented [identity or affiliation]. Thank you for reporting it.",
+      "no-action": "We reviewed the report but could not establish that [profile or content] was impersonating someone. We have not taken action. You can send further context to [support email].",
+      "reported-student-after-removal": "We removed [content] because it falsely represented [identity or affiliation]. Do not present yourself as another person or as an official representative without authority. Contact [support email] if we misunderstood the situation."
+    },
+    "other": {
+      "acknowledgement": "We received your report about [content or interaction]. Weâ€™ll review the details against our community rules. Reference: [report reference].",
+      "removed": "We reviewed your report and removed [content] because [specific finding] broke [community rule]. Thank you for explaining the concern.",
+      "no-action": "We reviewed your report and did not find a rule violation based on the information available. We have not taken action. If we missed something, contact [support email] with [report reference].",
+      "reported-student-after-removal": "We removed [content] because [specific finding] broke [community rule]. If you need clarification or believe the decision is mistaken, contact [support email]."
+    },
+    "inappropriate": {
+      "acknowledgement": "We received your report about [content]. Weâ€™ll review whether it fits StudentSetuâ€™s community rules and the purpose of the app.",
+      "removed": "We reviewed your report and removed [content] because [specific content] broke [community rule]. Thank you for flagging it.",
+      "no-action": "We reviewed [content] and did not find a breach of the rule reported. We have left it available. If there is context we missed, contact [support email] with [report reference].",
+      "reported-student-after-removal": "We removed [content] because [specific content] broke [community rule]. Please review the rule before posting again. If you think the decision is mistaken, contact [support email]."
+    },
+    "exam-material": {
+      "acknowledgement": "We received your report about [content]. Weâ€™ll check whether it offers exam papers, completed assignments, practical files, or other work that breaks our academic-integrity rules.",
+      "removed": "We reviewed your report and removed [content] because it offered [specific prohibited material or service]. StudentSetu is for learning and collaboration, not trading assessed work or exam papers.",
+      "no-action": "We reviewed [content]. It appeared to offer [concept teaching, permitted notes, or other reviewed activity], rather than the prohibited material reported. We have not removed it. Send any missing context to [support email].",
+      "reported-student-after-removal": "We removed [content] because it offered [specific prohibited material or service]. You may offer help that explains concepts, but not exam papers or completed assessed work. Contact [support email] if you think we misunderstood."
+    }
+  }
+}

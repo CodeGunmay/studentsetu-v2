@@ -1,0 +1,18 @@
+Your StudentSetu account has been deleted. Your active sessions have ended.
+
+We removed your profile, college email, skills, availability, preferences, age and consent records, sign-in information, and listings.
+
+Requests linked to your deleted listings or teams were deleted. Other requests remain for the other person with your name removed and the note cleared.
+
+Exchange circles you were in were deleted. You were removed from teams, and teams you posted were deleted.
+
+Ratings you received were deleted. Ratings you gave keep their stars without your name.
+
+Reports you made remain without your name. Your blocks were deleted.
+
+Retention periods for remaining records, security logs, and backups: [to be decided].
+
+Deletion cannot remove information another student already received outside StudentSetu.
+
+Built by students, not an official Graphic Era app
+Support: [support email]
