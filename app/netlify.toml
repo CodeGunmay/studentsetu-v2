@@ -1,17 +1,15 @@
 # Netlify project settings — only used when you deploy this repo (Build & deploy),
 # not when you drag-and-drop the exported dist/ zip.
 #
-# THE C++ SERVER IS NOT HOSTED YET, so this project deploys the DEMO build:
+# THE BACKEND IS NOT CONNECTED YET (Supabase, milestone 2), so this project deploys the DEMO build:
 # VITE_USE_MOCK = "true" means the bundle runs on the in-memory campus and calls no
 # API at all. It is a preview of the UI — useful for review links and deploy
 # previews, useless as a product for students, because nothing is shared and
 # nothing survives a reload.
 #
-# To deploy the real thing: host the C++ server on an https origin, put that address
-# in VITE_API_BASE below, set VITE_USE_MOCK = "false", and rebuild. Until both are
-# done the guard in vite.config.js refuses a real-mode build on Netlify, so a
-# bundle can never go out calling a placeholder. Hosting dist/ beside the API
-# yourself (same origin, empty base) is the other route — DEPLOY.md §2.
+# The real deploy settings arrive with the Supabase data layer (see DEPLOY.md). Until
+# then the guard in vite.config.js refuses a real-mode build on Netlify, so a bundle
+# can never go out calling a placeholder.
 
 [build]
   command = "npm run build"
@@ -20,7 +18,7 @@
 [build.environment]
   NODE_VERSION = "20"
 
-  # demo build until the C++ API has an origin — see the note at the top of this file
+  # demo build until the backend is connected — see the note at the top of this file
   VITE_USE_MOCK = "true"
 
   # PLACEHOLDER, not a real address, and unused while the app builds in mock mode.

@@ -47,22 +47,22 @@ function guardRealModeBuild() {
         if (sameOrigin && !isNetlify()) return;
         throw new Error(
           '\nStudentSetu build refused: VITE_USE_MOCK=false but VITE_API_BASE is empty.\n' +
-            '  The app would call the origin it is served from — Netlify is not your C++ server.\n' +
-            '  Set VITE_API_BASE to the https:// address of the hosted C++ API, then rebuild.\n' +
+            '  The app would call the origin it is served from — Netlify is not the backend.\n' +
+            '  Set VITE_API_BASE to the https:// address of the backend, then rebuild.\n' +
             (sameOrigin
               ? '  (VITE_API_SAME_ORIGIN=1 is set, but a Netlify build has no /api on its own origin.)\n'
               : '  Serving dist/ beside the API behind one nginx? Set VITE_API_SAME_ORIGIN=1 to say so.\n') +
-            '  See DEPLOY.md §1 and §3.\n'
+            '  See DEPLOY.md.\n'
         );
       }
       if (PLACEHOLDER.test(base)) {
         throw new Error(
           `\nStudentSetu build refused: VITE_API_BASE is still the placeholder "${base}".\n` +
-            '  The C++ server is not hosted yet — do not build real mode against an address that\n' +
-            '  does not resolve. Put the https:// address of the hosted server in netlify.toml\n' +
+            '  The backend is not connected yet — do not build real mode against an address that\n' +
+            '  does not resolve. Put the https:// address of the backend in netlify.toml\n' +
             '  (or your build environment), then rebuild.\n' +
             '  Until then, leave VITE_USE_MOCK unset: the demo build works on its own.\n' +
-            '  See DEPLOY.md §1 and §3.\n'
+            '  See DEPLOY.md.\n'
         );
       }
       if (LOCALHOST.test(base)) {

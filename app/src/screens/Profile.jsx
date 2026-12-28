@@ -466,7 +466,7 @@ export default function Profile() {
         <div className="mt-6 flex flex-col items-center gap-1.5 text-center">
           <Logo size={18} />
           <p className="text-[11.5px] muted">
-            StudentSetu · v{appVersion} · {api.USE_MOCK ? 'mock database' : `C++ API at ${api.BASE_URL || 'this origin'}`}
+            StudentSetu · v{appVersion} · {api.USE_MOCK ? 'mock database' : `server at ${api.BASE_URL || 'this origin'}`}
           </p>
           <p className="text-[11px] text-slate-400 dark:text-slate-500">
             Live sync · {version} data update{version === 1 ? '' : 's'} this session

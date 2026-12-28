@@ -22,7 +22,7 @@ npm test           # the three headless suites: mock api rules, Team Up rules, s
 npm run test:all   # those three plus trust, the launch-build UI, and the UI with every switch on
 ```
 
-Shipping this to real students — the Play Store path and what is still missing — is tracked in **[CHANGES.md](CHANGES.md)**. Deploying: **[DEPLOY.md](DEPLOY.md)**.
+The road to real students (backend, Android and iOS, launch) is in the root `CLAUDE.md` roadmap. Deploying: **[DEPLOY.md](DEPLOY.md)**.
 
 Node **18.19+ / 20.6+** (the UI suites load `.jsx` through a module register hook); `engines.node`
 says so. Windows: the same commands in PowerShell — `npm` scripts are shell-agnostic, and the launch
@@ -43,8 +43,8 @@ gates are the suites below plus `npm run build`.
 A screen never calls a server or reads a fixture: it goes through `src/api/index.js`, and
 `src/api/seed.js` is the only place demo data lives. That is what makes the mock a stand-in rather
 than a second implementation. The HTTP client (`src/api/client.js`) and the response adapters
-(`src/api/adapters.js`) are still there for whoever puts a backend behind this, and `netlify.toml`
-builds the demo today — see [DEPLOY.md](DEPLOY.md).
+(`src/api/adapters.js`) belong to an earlier REST server and will be replaced by the Supabase data layer
+(milestone 2); `netlify.toml` builds the demo today — see [DEPLOY.md](DEPLOY.md).
 
 ### Launch switches
 
