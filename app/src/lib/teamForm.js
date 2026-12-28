@@ -2,7 +2,7 @@
  * Team Up form rules — one place, used by the Post-a-team screen and by the mock
  * API, so a draft that passes the form also passes the "server".
  *
- * The rules mirror CHANGES.md: title and skills are always required, and each type
+ * The rules mirror docs/DATABASE.md (teams): title and skills are always required, and each type
  * adds its own. Errors are keyed by field name so the form can put them under the
  * right input, exactly like the existing forms.
  */

@@ -39,8 +39,8 @@ to bring back to the TBI-GEU pre-incubation follow-up.
 - Push: Firebase Cloud Messaging (Android) and Apple push via Capacitor. Errors: Sentry.
 
 ## Roadmap (one milestone at a time; estimates, not commitments)
-1. Clean-up and decisions: launch scope, merge PRs #5-#8, store developer accounts (Play + Apple).
-   App side done in `feat/launch-prep`.
+1. Clean-up and decisions: launch scope (done), PRs #5-#9 merged (done), store developer accounts
+   (Play + Apple) still to open.
 2. Backend on Supabase (critical path): launch tables only (profiles, items, waitlist, photos,
    requests, swap skills, reports, blocks), RLS on every table with RLS tests, email-code sign-in,
    data layer rewritten for Supabase with the demo mode kept for development.
@@ -56,23 +56,24 @@ to bring back to the TBI-GEU pre-incubation follow-up.
 7. After launch: bring back switched-off features one at a time, TypeScript, CI, staging, backups,
    load tests.
 
-Current milestone: 1 finishing (`feat/launch-prep` open); milestone 2 (Supabase backend) next,
-designed in `docs/DATABASE.md` (PR #6).
+Current milestone: 1 finishing (store accounts); milestone 2 (Supabase backend) next, designed in
+`docs/DATABASE.md`.
 
 ## Where things are
 - `app/` — the React app on demo data: code sign-in, items with photos and pickup spot, direct swaps,
   WhatsApp contact after acceptance, report/block, account deletion, consent + 18+ check, Help and
   Legal, feature switches in `app/src/api/env.js`. Tests: `npm test` and `npm run test:all`.
-- Unmerged pull requests (merge as part of milestone 1):
-  - PR #5 `feat/matching-engine` — `packages/matching/`, matching engine in TypeScript.
-  - PR #6 `docs/design` — `docs/DATABASE.md` (milestone 2 design: tables, limits, RLS, functions,
-    deletion rules, required tests; implement it exactly, and if something is impossible or unclear,
-    stop and ask), `docs/SECURITY.md`, `docs/OPS.md`, `docs/LEGAL-CHECKLIST.md`, and `legal/`
-    (privacy, terms, community rules, grievance and deletion pages with {{FIELDS}};
-    `node legal/scripts/build-legal.mjs` refuses to build while fields are empty).
-  - PR #7 `chore/assets-tooling` — `assets/play/` (icons, feature graphic, poster) and `tooling/`
-    (lint/format/type-check, not wired in yet).
-  - PR #8 `docs/communication-templates` — email and push texts, moderator replies.
+  The real-mode branch of `app/src/api/` (client, adapters) was written for an earlier REST server;
+  milestone 2 replaces it with the Supabase data layer. `app/DEPLOY.md` says how builds work today.
+- `packages/matching/` — matching engine in TypeScript (`npm test`, `npm run typecheck`).
+- `docs/DATABASE.md` — milestone 2 design: tables, limits, RLS, functions, deletion rules, required tests.
+  Implement it exactly; if something is impossible or unclear, stop and ask.
+- `docs/SECURITY.md`, `docs/OPS.md`, `docs/LEGAL-CHECKLIST.md` — security checklist, operations runbook,
+  legal and store-form map.
+- `docs/communications/` — email and push texts, moderator replies (`node docs/communications/check.mjs`).
+- `legal/` — privacy, terms, community rules, grievance and deletion pages with {{FIELDS}};
+  `node legal/scripts/build-legal.mjs` refuses to build while fields are empty.
+- `assets/play/` — app icons, feature graphic, poster. `tooling/` — lint/format/type-check, not wired in yet.
 
 ## Work split
 - Claude Code (here): all building, testing, reviewing and committing.

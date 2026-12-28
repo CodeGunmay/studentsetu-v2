@@ -1968,7 +1968,7 @@ export default api;
 /**
  * Team Up — academic teams only: hackathons, Project teams, study groups.
  *
- * MOCK MODE runs the matching rules of CHANGES.md §"Team Up API" against the demo
+ * MOCK MODE runs the Team Up matching rules (docs/DATABASE.md, teams) against the demo
  * campus. REAL MODE talks to the routes the C++ server is being asked to add, and
  * refuses outright while VITE_FEATURE_TEAMUP is not "true" — there is no fall-through
  * to the demo campus, so a deployment without those routes shows no Team Up at all
