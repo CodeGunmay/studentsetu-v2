@@ -1,0 +1,16 @@
+{
+  "name": "@studentsetu/matching",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "StudentSetu matching engine: fuzzy search, exchange circles, free-time overlap, Team Up ranking",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}
