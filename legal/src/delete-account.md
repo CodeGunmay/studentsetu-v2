@@ -10,9 +10,9 @@ Built by students, not an official Graphic Era app. StudentSetu is for eligible 
 
 1. Open StudentSetu and go to Profile.
 2. Choose "Delete my account".
-3. Confirm with your password (or the code sent to your college email) and confirm deletion.
+3. Type DELETE to confirm.
 
-Never email your password or a login code. If deletion fails, contact {{SUPPORT_EMAIL}}.
+Never email a sign-in code to anyone. If deletion fails, contact {{SUPPORT_EMAIL}}.
 
 ## Delete on the website
 
@@ -22,7 +22,7 @@ If you cannot access your college email: {{ALT_VERIFY}}
 
 ## What is removed
 
-Deletion removes your name, college email, branch, year, skills, semester, section, Team Up interests, free-time information, age and consent records, sign-in information and listings. Your account is closed and every active session is ended.
+Deletion removes your name, college email, WhatsApp number, branch, year, skills, semester, section, Team Up interests, free-time information, age and consent records, sign-in information, and your listings with their photos. Your account is closed and every active session is ended.
 
 - Requests about your own listings or teams are deleted with them. Other requests stay for the other person with your name removed and the note cleared.
 - Exchange circles you were in are deleted.

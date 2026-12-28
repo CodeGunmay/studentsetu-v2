@@ -1,13 +1,13 @@
 # OPS — running StudentSetu once real students use it
 
-Written so a tired person can follow it. Stack: Supabase (Mumbai) · Capacitor Android app · Netlify web ·
+Written so a tired person can follow it. Stack: Supabase (Mumbai) · Capacitor Android and iOS apps · Netlify web ·
 Firebase Cloud Messaging · Sentry.
 
 ---
 
 ## 1 · Topology
 ```
-Android app (Capacitor) ─┐
+Android + iOS (Capacitor)┐
 Web app (Netlify)  ──────┼── Supabase project (Mumbai): Postgres + Auth + Storage + Edge Functions
                          │        └── custom SMTP (your domain) for OTP and notification emails
                          ├── Firebase Cloud Messaging (push)
@@ -33,6 +33,9 @@ Rollback = "Publish deploy" on the previous good build in Netlify.
 
 **Android app:** bump `versionCode`, build a signed App Bundle, upload to the internal track, test on real
 phones, then production as a **staged rollout** (for example 10% → 50% → 100%). If crashes rise, halt the rollout.
+
+**iOS app:** bump the build number, archive in Xcode on a Mac, upload to App Store Connect, test through
+TestFlight on real iPhones, then submit for review and release (phased release where available).
 
 Release window: weekday mornings, never the evening before a fest, exams or the fresher drive.
 

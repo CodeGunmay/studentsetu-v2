@@ -27,32 +27,34 @@ You must be 18 or older and have an eligible college email. Do not join if you a
 | Team memberships and circle answers | Run Team Up and exchange circles | The other members |
 | Reports you make and blocks | Safety and moderation | Reports are visible to moderators; blocks are not visible to other students |
 | Listing text, price and notes | Display and manage offers | Visible to logged-in students (not the public internet) |
+| Listing photos (up to 3) and pickup spot | Show what you offer and where to collect it | Visible to logged-in students with the listing (not the public internet) |
+| WhatsApp number (optional) | Let a student contact you quickly after a request is accepted | Only the other student in an accepted request; never on your profile, listings or cards |
 | Request note | Explain a request | Its recipient |
 | Ratings and rating count | Show reputation | Visible to logged-in students (not the public internet) |
-| Sign-in information, including email OTP or a password if used | Authenticate your account | Handled by Supabase Auth, not displayed to students; passwords are not stored in plain text |
+| Sign-in codes sent to your college email | Authenticate your account | Handled by Supabase Auth; single-use and not displayed to students. StudentSetu does not use passwords |
 | Session token, IP address and timestamps | Maintain sessions, protect accounts and investigate abuse | Restricted operational access, not public |
 
-We do not collect phone numbers, precise location, device contacts, advertising IDs or third-party analytics data. Item photos are not part of this version. Avoid putting private information in listings or request notes.
+We do not collect precise location, device contacts, advertising IDs or third-party analytics data. A phone number is stored only if you choose to add a WhatsApp number. Photos are resized and re-encoded on your phone before upload, which removes location data stored in the image. Avoid putting private information, faces of other people or documents in listings, photos or request notes.
 
 ## Contact details
 
-We do not publish your college email on the board. Another student receives your contact details only after a request between you is accepted. Exchange circles require agreement from all members before contacts are shared. Members of the same Team Up team can also see each other's contact details. Acceptance does not permit unrelated use or public sharing of your details.
+We do not publish your college email or WhatsApp number on the board. Another student receives your contact details (college email, and WhatsApp number if you added one) only after a request between you is accepted. Exchange circles require agreement from all members before contacts are shared. Members of the same Team Up team can also see each other's contact details. Acceptance does not permit unrelated use or public sharing of your details.
 
 ## Storage and providers
 
-Core account and app data are stored with Supabase in the Mumbai region. Supabase supplies authentication, database and storage services. Operational access is limited to running and protecting the service.
+Core account and app data are stored with Supabase in the Mumbai region. Supabase supplies authentication, database and storage services, including storage for listing photos. Operational access is limited to running and protecting the service.
 
 {{PROVIDERS_NOTE}}
 
 ## Retention and deletion
 
-Profile and sign-in information are deleted when the account is deleted. Listings are deleted with the account or on request. Requests about your own listings or teams are deleted with them. Other requests stay for the other person with your name removed and the note cleared. Exchange circles you were in are deleted. You are removed from teams, and teams you posted are deleted. Ratings you gave keep their stars without your name; ratings you received are deleted. Reports you made are kept without your name, and your blocks are deleted.
+Profile and sign-in information, your WhatsApp number and your listing photos are deleted when the account is deleted. Listings are deleted with the account or on request, and removing a listing deletes its photos. Requests about your own listings or teams are deleted with them. Other requests stay for the other person with your name removed and the note cleared. Exchange circles you were in are deleted. You are removed from teams, and teams you posted are deleted. Ratings you gave keep their stars without your name; ratings you received are deleted. Reports you made are kept without your name, and your blocks are deleted.
 
 Your account is deleted {{DELETION_TIME}}. Backup copies expire within {{BACKUP_EXPIRY}}. Security logs (sign-ins, IP addresses, timestamps) are kept for {{LOG_RETENTION}}. Requests with your name removed and unnamed ratings are kept {{ANON_RETENTION}}; reports without your name are kept for {{REPORT_RETENTION}}.
 
 ## Your choices
 
-Ask {{PRIVACY_EMAIL}} to access or correct your information, remove a listing, raise a privacy concern or withdraw consent. We verify requests without asking you to email a password or OTP. Withdrawing information essential to an account may require closing it.
+Ask {{PRIVACY_EMAIL}} to access or correct your information, remove a listing, raise a privacy concern or withdraw consent. We verify requests without asking you to email a sign-in code. Withdrawing information essential to an account may require closing it.
 
 Delete your account through Profile → Delete my account or {{URL_DELETE}}. The website option does not require reinstalling the app.
 

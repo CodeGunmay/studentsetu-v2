@@ -96,6 +96,15 @@ The single biggest risk in this stack: **the app talks to the database directly*
 - [ ] Never ship a debug build; `debuggable` false in release.
 - [ ] The Play Data safety form matches what the app really collects.
 
+## 11b · iOS and the App Store
+- [ ] Builds archived and signed in Xcode on a Mac with your own Apple Developer account; signing
+      certificates and the account's recovery details backed up.
+- [ ] Permissions asked only when needed, each with a plain purpose string (camera and photo library for
+      item photos, notifications).
+- [ ] Universal Links only for deep links.
+- [ ] App Store "App Privacy" answers match the same data table as the Play Data safety form.
+- [ ] A reviewer sign-in route that works with code-only, domain-locked sign-in (see `LEGAL-CHECKLIST.md` §7).
+
 ## 12 · Process
 - [ ] `docs/security/threat-model.md`: what we protect, from whom, and the decisions above.
 - [ ] Every pull request: tests green, RLS tests green, no new secret, a short security note if it touches

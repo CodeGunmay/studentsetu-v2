@@ -9,7 +9,7 @@ Support: {{SUPPORT_EMAIL}}
 StudentSetu connects students for item hand-offs, skill exchanges, peer tutoring and academic teams. Built by students, not an official Graphic Era app. The university does not operate this service or guarantee any listing, tutor, team or exchange.
 
 ## Joining
-You must be 18 or older and use your own eligible, verified college email. Provide truthful information. Keep your password and OTP private and tell {{SUPPORT_EMAIL}} if someone else may be using your account. Under-18 users may not join.
+You must be 18 or older and use your own eligible, verified college email. Provide truthful information. Keep your sign-in codes private and tell {{SUPPORT_EMAIL}} if someone else may be using your account. Under-18 users may not join.
 
 ## Listings and exchanges
 Only list items you own or are authorised to pass on. Describe offers and prices honestly. Update availability when an item is no longer available. Free-item requests use a first-come waitlist; a queue position does not guarantee receipt.

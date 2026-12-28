@@ -1,6 +1,6 @@
 # LEGAL & FOUNDER CHECKLIST — India, 2026
 
-Stack: Supabase (Mumbai) + Capacitor Android app + Netlify web, as in CLAUDE.md.
+Stack: Supabase (Mumbai) + Capacitor Android and iOS apps + Netlify web, as in CLAUDE.md.
 
 Not legal advice; a list of decisions with the numbers attached, so a lawyer's hour is spent deciding and
 not discovering. Dates were read on 25 Oct 2026 — re-check the ones with a ⏳ before you rely on them.
@@ -31,14 +31,17 @@ not discovering. Dates were read on 25 Oct 2026 — re-check the ones with a ⏳
 | Team memberships, circle answers | Team Up, exchange circles | the other members | removed on deletion (circles you were in are deleted) |
 | Reports you make, blocks | safety and moderation | moderators (reports); nobody (blocks) | reports kept without your name; blocks deleted |
 | Listing text, price, notes | the actual service | logged-in students (not the public internet) | deleted with the account or on request |
+| Listing photos (≤ 3), pickup spot | show the item and where to collect it | logged-in students, with the listing | deleted with the listing or the account |
+| WhatsApp number (optional) | quick contact after acceptance | **only** the other side of an accepted request | account deleted |
 | Request note (≤200 chars) | context for a request | the recipient | request kept for the other person with your name removed and the note cleared |
 | Ratings + count | reputation | logged-in students | ratings you gave: stars kept, your name removed; ratings you received: deleted |
-| Login (email OTP, or a password if used) | sign-in | nobody; handled by Supabase Auth, never stored in plain text | deleted |
+| Login (email code only; no passwords) | sign-in | nobody; handled by Supabase Auth | deleted |
 | Session token, IP, timestamps | security, abuse | nobody; `audit_log` 180 d | rotated/deleted per §retention |
 
-Not collected, deliberately: phone number, precise location, contact
-book, advertising ID, third-party analytics SDKs. Item photos arrive in milestone 5: when they do,
-add them to this table and to the Data safety form, and strip location (EXIF) data on upload. The same applies
+Not collected, deliberately: precise location, contact book, advertising ID, third-party analytics SDKs.
+A phone number is collected only when a student adds the optional WhatsApp number. Item photos are in
+the table above and must be in the Data safety form; location (EXIF) data is stripped on the phone before
+upload. The same applies
 when push notifications (device push token) and crash reporting (Sentry diagnostics) are added: each gets a row
 here and in Data safety before it ships. **Keep that true** — the Data safety form is enforced
 against reality, and a discrepancy is a policy strike, not a typo.
@@ -131,12 +134,14 @@ likely a *social media intermediary* under the amended Rule 3. Consequences you 
 2. **Target audience & keywords** — declare **18+ only** (the app's rule: an 18+ confirmation at sign-up,
    matching the DPDP §3 age gate; keeps you out of the Families/Teacher-approved regime).
 3. **Privacy policy** URL → `https://studentsetu.in/legal/privacy`, public, no login, in-app twin.
-4. **Data safety** → from the §2 table: collected = name, email, user ID, other UGC, approximate
-   demographic (branch/semester); *not shared*; *encrypted in transit*; *deletable on request*; then the
+4. **Data safety** → from the §2 table: collected = name, email, user ID, phone number (optional),
+   photos, other UGC, approximate demographic (branch/semester); *not shared*; *encrypted in transit*; *deletable on request*; then the
    **Data deletion questions**: yes in-app + the public account-deletion page.
-5. **App access** → `review@studentsetu.in` + a long generated password, seeded with a real-looking
-   account (2 listings, 1 tutorial, 1 open team, 1 pending request). Your registration is domain-locked,
-   so without this the reviewer is stuck at a form — that is a rejection, not a delay.
+5. **App access** → a dedicated reviewer account, seeded with a real-looking account (2 listings with
+   photos, 1 pending request). Sign-in is code-only and domain-locked, so give reviewers a working route:
+   a reviewer email whose code they can receive, or a reviewer-only fixed code that is switched on only
+   for review (decide in milestone 4). Without it the reviewer is stuck at a form — that is a rejection,
+   not a delay. Apple's App Review needs the same.
 6. **Ads: none. IAP: none. UGC: yes. Messaging (1:1, off-app after accept): yes.**
 7. **Account deletion URL** + **contact email/phone** (a phone number you answer, not a VOIP).
 8. **Store listing** — title ≤30 chars, short ≤80, full ≤4,000; icon 512×512 PNG; ≥2 phone screenshots;

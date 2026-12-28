@@ -15,7 +15,7 @@ StudentSetu is independently operated. Built by students, not an official Graphi
 ## What you can raise
 Report scams, harassment, impersonation, unwanted contact, privacy concerns or prohibited listings, including selling exam papers, assignments, practical files or team places. You can also raise an account-deletion problem.
 
-In-app report/block controls are not built yet. Use the published grievance contact instead. Identify the relevant listing or request and explain the issue. Do not send passwords, OTPs or unrelated private information.
+You can report a listing or student, and block a student, from inside the app. You can also use the published grievance contact. Identify the relevant listing or request and explain the issue. Do not send sign-in codes or unrelated private information.
 
 ## What happens next
 1. We acknowledge complaints within 24 hours of receipt.

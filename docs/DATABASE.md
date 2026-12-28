@@ -5,9 +5,13 @@ Row Level Security (RLS). Migrations and tests must match it; change this file f
 
 ## Principles
 1. **RLS on every table, default deny.** No table is reachable without a policy that names who may do what.
-2. **"Logged in" means a verified college account.** No anonymous reads anywhere.
-3. **Email is never in our tables.** It stays in `auth.users`; others get it only through `get_contact()`
-   after an accepted request (section 5).
+2. **"Logged in" means a verified college account.** No anonymous reads anywhere. Sign-in is a 6-digit code
+   emailed through Supabase Auth to a `@geu.ac.in` address; password sign-in is turned off in Auth settings.
+   Enforce the domain on the server (an Auth hook, or a check when the profile is created; confirm the exact
+   Supabase mechanism when implementing), never only in the app.
+3. **Contact details are never readable by other students.** Email stays in `auth.users`; the optional
+   WhatsApp number lives in the owner-only `profile_private`. Others get either only through `get_contact()`
+   after an accepted request (section 3).
 4. **State changes go through functions, not raw updates.** Accepting, declining, handing off, answering a
    circle and joining a team happen in `security definer` functions that check the rules and run as one
    transaction. Students can't flip a status column directly.
@@ -15,6 +19,17 @@ Row Level Security (RLS). Migrations and tests must match it; change this file f
 6. **Campus time:** "today" is `(now() at time zone 'Asia/Kolkata')::date`. A deadline is open through that date.
 7. **Blocking hides both ways:** if A blocks B, neither sees the other's listings, teams or requests, and
    neither can send the other a request.
+
+## 0 · First launch: which tables to create now
+
+The first launch covers items and direct skill swaps (see `CLAUDE.md`, "First launch scope").
+- **Create in the first migration:** `profiles`, `profile_private`, `items`, `item_photos`, `item_waitlist`,
+  `requests` (kinds `item` and `swap` only), `reports`, `blocks`, `app_roles`, and the `item-photos` storage bucket.
+- **Create later, when the matching feature switch is turned on:** `free_slots` and `circles` /
+  `circle_members` (exchange circles), `tutor_listings` (peer tutors), `ratings`, `teams` / `team_members`
+  (Team Up). Their designs below stay as they are. The `requests` columns and kinds that point at them
+  (`tutor_listing_id`, `team_id`, kinds `paid` and `team`) are added in the same migration as those tables.
+- The tests in section 5 apply to the tables that exist; tests for the later tables are added with them.
 
 ---
 
@@ -41,7 +56,8 @@ Row Level Security (RLS). Migrations and tests must match it; change this file f
 | id | uuid PK | references profiles(id) on delete cascade |
 | age_confirmed_at | timestamptz | not null (18+ confirmed at sign-up) |
 | consent_at | timestamptz | not null |
-| consent_version | text | not null, e.g. '2026-11-v1' |
+| consent_version | text | not null, e.g. '2026-12-v2' (the app's `CONSENT_VERSION`) |
+| whatsapp | text null | optional; exactly 10 digits, first digit 6–9 (Indian mobile, stored without +91). Readable only by the owner; others get it only through `get_contact()` |
 
 ### free_slots (owner-only; others see overlaps through functions, never the raw times)
 | column | type | rule |
@@ -62,8 +78,30 @@ Row Level Security (RLS). Migrations and tests must match it; change this file f
 | price | integer null | required and 1–100000 when mode = sell; null otherwise |
 | wants_in_return | text null | 1–80, only when mode = barter |
 | description | text null | ≤ 300 |
+| pickup_spot | text | 1–40, trimmed (for example "Library", "Main gate") |
 | status | text | active / handed_off / removed (default active) |
 | created_at | timestamptz | default now() |
+
+Title rule (academic integrity): a CHECK refuses a title containing, in any letter case, "assignment",
+"practical file", "exam paper" or "question paper" — the same list as the app.
+
+### item_photos (up to 3 per item)
+| column | type | rule |
+|---|---|---|
+| id | bigint identity PK | |
+| item_id | bigint | references items on delete cascade |
+| owner_id | uuid | references profiles on delete cascade; must equal the item's owner |
+| path | text | storage object path `<owner_id>/<item_id>/<random>.jpg` in bucket `item-photos` |
+| position | smallint | 0–2; unique (item_id, position) |
+| created_at | timestamptz | default now() |
+
+At most 3 rows per item (trigger). Removing an item (status → removed) or deleting it deletes its photo rows,
+and the photo files are deleted too (section 3).
+
+**Storage bucket `item-photos`:** private (no public URLs). Upload only by a logged-in student into their own
+folder (`<auth.uid()>/…`); JPEG only; at most 2 MB per file (a design limit — the app already sends a JPEG
+resized to 1280 px on the long side, re-encoded so location data is removed). Read by logged-in students
+who can read the item, through signed URLs or a storage policy that checks the item's visibility.
 
 ### item_waitlist (first come, first served for free items)
 | column | type | rule |
@@ -148,7 +186,8 @@ Unique (request_id, from_id): one rating per person per accepted request.
 | profiles | any logged-in student, not blocked | only my own (id = me), via sign-up | my own | via account deletion only |
 | profile_private | only my own | only my own | my own (consent re-confirm) | via account deletion |
 | free_slots | only my own | my own (max 8) | my own | my own |
-| items | active items, not blocked; plus all of my own | owner = me | my own (title, text, price, status → removed) | my own |
+| items | active items, not blocked; plus all of my own | owner = me | my own (title, text, price, pickup spot; removing via `remove_item()`) | my own |
+| item_photos | same as the item it belongs to | owner of the item = me, at most 3 | none | my own |
 | item_waitlist | my own rows; the item's owner sees the whole queue | myself only, free + active + not mine + not blocked | none | my own row (leave the queue) |
 | tutor_listings | active, not blocked; plus my own | owner = me | my own | my own |
 | requests | where I am from_id or to_id | from_id = me, to ≠ me, not blocked, target valid | **none directly** (functions only) | none (cancel via function) |
@@ -174,12 +213,15 @@ Unique (request_id, from_id): one rating per person per accepted request.
   `answer_circle(circle_id, yes)`.
 - `rate(request_id, stars)`: only a party to an *accepted* request; once.
 - `create_team(...)`, `apply_to_team(team_id, note)`, `close_team(team_id)`.
-- `get_contact(other_id)`: returns the other student's email **only if** an accepted request (or active circle,
-  or shared team) exists between us; otherwise null.
+- `get_contact(other_id)`: returns the other student's email and WhatsApp number (null if they added none)
+  **only if** an accepted request (or active circle, or shared team) exists between us; otherwise null.
+- `remove_item(item_id)`: owner only; sets status to removed, declines pending requests for it, empties its
+  waitlist and deletes its `item_photos` rows. An Edge Function deletes the matching files from `item-photos`.
 - `common_free_time(other_id)`: returns only the overlapping windows, never the other person's full schedule.
 - `campus_today()`: `(now() at time zone 'Asia/Kolkata')::date`.
-Account deletion runs in an Edge Function with the service-role key: it deletes the auth user, and the
-foreign keys above do the rest (cascade or anonymise).
+Account deletion runs in an Edge Function with the service-role key: it deletes the student's folder in the
+`item-photos` bucket, then deletes the auth user, and the foreign keys above do the rest (cascade or
+anonymise; the WhatsApp number goes with `profile_private`). The app asks the student to type DELETE first.
 
 ## 4 · Search
 Enable `pg_trgm`; GIN trigram indexes on `items.title`, `tutor_listings.subject` and `teams.title` to fetch
@@ -200,3 +242,11 @@ Run with `supabase test db` (pgTAP), using at least three test students A, B, C:
    requests remain for the other person with B's id set to null and the note cleared; ratings B gave keep their
    stars with from_id null; ratings B received are removed.
 10. Limits: an 81-character title, 11 skills, a 301-character note, a sell item without a price — all refused.
+11. WhatsApp: A cannot read B's `profile_private`; `get_contact` returns B's WhatsApp number only after an
+    accepted request, and a number that is not 10 digits starting 6–9 is refused.
+12. Photos: a 4th photo on one item is refused; A cannot add a photo row to B's item or upload into B's folder;
+    removing an item deletes its photo rows.
+13. Item rules: a title containing "Question Paper" (any case) is refused; an item without a pickup spot, or
+    with a 41-character one, is refused.
+14. Deletion (photos and WhatsApp): after B is deleted, no `item_photos` rows or `item-photos` files of B's
+    remain, and B's WhatsApp number is gone.
