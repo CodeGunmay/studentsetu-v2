@@ -16,7 +16,7 @@ Run `node docs/communications/check.mjs` from the repository root to check the d
 - Choose a working [support email]. The account-deletion web URL is [to be decided].
 - Sign-in is intended to use a college email ending in @geu.ac.in and a six-digit code.
   The [10]-minute expiry must match the server configuration; its confirmed value is [to be decided].
-- The current app prototype still uses password-based demo flows. This copy does not change authentication.
+- The app signs in by emailed code only; there are no passwords. Real code emails start with the Accounts milestone (Supabase Auth).
 - Do not replace current sign-in behaviour by editing email text alone. Complete the Accounts milestone first.
 - Account-deletion copy follows the design in docs/LEGAL-CHECKLIST.md and legal/src/delete-account.md.
   Test the implemented deletion behaviour before enabling the confirmation email.
