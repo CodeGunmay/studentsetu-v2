@@ -66,7 +66,7 @@ await api.resetDemo();
 
 /* ------------------------------------------------------------------ consent */
 section('Sign-up consent — the rule the form uses, then what the account keeps');
-ok('the version is the one the spec named', CONSENT_VERSION === '2026-11-v1', CONSENT_VERSION);
+ok('the version is the one the spec named', CONSENT_VERSION === '2026-12-v2', CONSENT_VERSION);
 ok('there are exactly two required ticks, worded as the spec words them', CONSENT_TICKS.length === 2 && CONSENT_TICKS[0].label === 'I am 18 or older' && CONSENT_TICKS[1].label === 'I agree to the privacy policy and terms', CONSENT_TICKS.map((t) => t.label));
 const none = validateConsent({});
 ok('nobody gets through with nothing ticked', Object.keys(none).length === 2, none);

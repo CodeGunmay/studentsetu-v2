@@ -21,12 +21,14 @@ import Button from '../ui/Button';
 
 const PLACEHOLDER = '[Final text to be added]';
 
-/** WhatsApp sentences that are true today, printed under the matching privacy headings. */
-const WHATSAPP_LINES = {
-  'What we collect when you sign up': 'If you add one, we also store your WhatsApp number.',
+/** WhatsApp and photo sentences that are true today, printed under the matching privacy headings. */
+const EXTRA_LINES = {
+  'What we collect when you sign up':
+    'If you add one, we also store your WhatsApp number. Photos you add to a listing are stored with it and shown to logged-in students with that listing.',
   'Who can see your contact details':
     'Your WhatsApp number is shown only to a student whose request you accept, or who accepts yours — never on your profile, listings or cards.',
-  'How long we keep it, and how to delete it': 'Deleting your account deletes your WhatsApp number with everything else.',
+  'How long we keep it, and how to delete it':
+    'Deleting a listing deletes its photos. Deleting your account deletes your WhatsApp number and listing photos with everything else.',
 };
 
 const DOCS = {
@@ -121,8 +123,8 @@ export default function Legal({ doc = 'privacy' }) {
                   {heading}
                 </h2>
                 <p className="mt-1.5 text-[13px] leading-relaxed muted">{PLACEHOLDER}</p>
-                {doc === 'privacy' && WHATSAPP_LINES[heading] && (
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">{WHATSAPP_LINES[heading]}</p>
+                {doc === 'privacy' && EXTRA_LINES[heading] && (
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">{EXTRA_LINES[heading]}</p>
                 )}
               </section>
             ))}
@@ -142,7 +144,7 @@ export default function Legal({ doc = 'privacy' }) {
             <SectionHeader title="The short version, from the sign-up screen" />
             <div className="card space-y-2 p-4">
               {[
-                'Your name, college email, branch, year, skills, free time, listings and requests',
+                'Your name, college email, branch, year, skills, free time, listings (with photos and pickup spot) and requests',
                 'Contact details are shared only after a request is accepted',
                 'An optional WhatsApp number is stored, and shown only after an accepted request — deleting your account deletes it',
                 'You can delete your account any time',

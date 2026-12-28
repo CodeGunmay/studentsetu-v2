@@ -172,7 +172,7 @@ await tap('Confirm and continue', 'Verified email: trust.tester@geu.ac.in');
 ok('the right code opens the profile form', body().includes('Create your profile'), body().slice(0, 240));
 ok('the register form is on screen', body().includes('Create your profile'), body().slice(0, 200));
 ok('the panel says what is collected', body().includes('What we collect and why'), body().slice(0, 300));
-ok('…names the skills, the free time and the listings', body().includes('The skills you teach and want to learn') && body().includes('When you are free') && body().includes('Your listings, tutor listings and requests'));
+ok('…names the skills, the free time and the listings', body().includes('The skills you teach and want to learn') && body().includes('When you are free') && body().includes('Your listings (with any photos and the pickup spot), tutor listings and requests'));
 ok('…says contact details unlock only after acceptance', body().includes('Contact details are shared only after a request is accepted'));
 ok('…and that the account can be deleted', body().includes('You can delete your account any time'));
 ok('…and names the optional WhatsApp number', body().includes('Your WhatsApp number, if you add one'), body().slice(0, 300));
