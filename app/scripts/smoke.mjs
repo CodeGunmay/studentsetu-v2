@@ -70,6 +70,12 @@ const dueSoonDate = campusDateAfter(30);
 const { default: api } = await import('../src/api');
 const { AppProvider } = await import('../src/context/AppContext.jsx');
 
+// the four launch switches decide which parts of this run exist at all: a plain
+// `npm run test:ui` is the launch build (everything off), and the flags are turned on
+// for the full pass with `node scripts/run.mjs scripts/smoke.mjs --features=...`
+const ON = { circles: api.FEATURE_CIRCLES, tutors: api.FEATURE_TUTORS, ratings: api.FEATURE_RATINGS, teams: api.TEAMS_ENABLED };
+const screenButtons = () => all('button').map((b) => b.textContent.trim() || b.getAttribute('aria-label') || '').slice(0, 24).join(' | ');
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const step = 150;
 const body = () => document.body.textContent.replace(/\s+/g, ' ');
@@ -166,13 +172,23 @@ ok('session restore lands on Home', await waitFor('Hi, Gunmay'));
 ok('college + branch line', body().includes('Graphic Era') && body().includes('3rd year'));
 ok('Activity badge reads 2 new', await waitFor('2 new'));
 ok('three feature cards', body().includes('Items') && body().includes('Skills') && body().includes('My Activity'));
-ok('the Team Up door is on Home', body().includes('Hackathons · Project teams · study groups'), body().slice(0, 300));
-ok('Home lists teams matched for me', body().includes('Teams for you') && body().includes('for you'), body().slice(0, 300));
-ok('all three carousels present', body().includes('Swaps for you') && body().includes('Recently listed items') && body().includes('Top tutors'));
-await waitFor('Open the circle');
-ok('swaps-for-you teaser uses the seed circle', body().includes('Exchange circle') && body().includes('Open the circle'), body().slice(0, 300));
-ok('bottom nav has 5 tabs with Team Up', all('nav[aria-label="Main"] button').length === 5, all('nav[aria-label="Main"] button').map((b) => b.getAttribute('aria-label')).join('|'));
-ok('status bar clock rendered', /\d{2}:\d{2}/.test(body()));
+if (ON.teams) {
+  ok('the Team Up door is on Home', body().includes('Hackathons · Project teams · study groups'), body().slice(0, 300));
+  ok('Home lists teams matched for me', body().includes('Teams for you') && body().includes('for you'), body().slice(0, 300));
+} else {
+  ok('no Team Up door with the switch off', !body().includes('Hackathons · Project teams · study groups') && !body().includes('Teams for you'), body().slice(0, 300));
+}
+ok('the barter and item rows are there', body().includes('Swaps for you') && body().includes('Recently listed items'), body().slice(0, 300));
+ok(ON.tutors ? 'the tutor row is on with the switch' : 'no tutor row with the switch off', body().includes('Top tutors') === ON.tutors, body().slice(0, 300));
+if (ON.circles) {
+  await waitFor('Open the circle');
+  ok('swaps-for-you teaser uses the seed circle', body().includes('Exchange circle') && body().includes('Open the circle'), body().slice(0, 300));
+} else {
+  ok('no circle teaser with the switch off', !body().includes('Exchange circle'), body().slice(0, 400));
+}
+const navWanted = 4 + (ON.teams ? 1 : 0);
+ok(`bottom nav has ${navWanted} tabs`, all('nav[aria-label="Main"] button').length === navWanted, all('nav[aria-label="Main"] button').map((b) => b.getAttribute('aria-label')).join('|'));
+ok('full-screen shell capped at 480px, no drawn phone', document.getElementById('device')?.className.includes('max-w-[480px]') && !body().includes('390 × 844'));
 ok('no leaked objects or undefined', !body().includes('[object Object]') && !body().includes('undefined'));
 
 /* -------------------------------------------------------- home search */
@@ -202,6 +218,14 @@ await waitFor('listings');
 await tap('Spare calculator', 'Listed by');
 ok('item detail opens with owner + mode block', body().includes('Join waitlist') && body().includes('in line'));
 ok('privacy note before accepting', body().includes('Email hidden until'));
+ok('the detail shows the pickup spot', body().includes('Pickup spot') && body().includes('Main gate'), body().slice(0, 300));
+ok('all of the listing photos are one swipeable gallery', !!document.querySelector('[aria-label="Listing photos"]') && document.querySelectorAll('[aria-label="Listing photos"] img').length === 2, document.querySelectorAll('img').length);
+let shared = null;
+try {
+  Object.defineProperty(dom.window.navigator, 'share', { value: async (o) => { shared = o; }, configurable: true });
+} catch {}
+await tap('Share');
+ok('Share hands the title and placeholder link to the native sheet', shared?.url === 'https://studentsetu.example/item/i1' && shared?.title === 'Spare calculator', shared);
 
 /* ------------------------------------------------------------ waitlist */
 section('Free item · waitlist and hand-off');
@@ -214,27 +238,36 @@ await waitFor('listings');
 await tap('My items', 'Spare desk lamp');
 ok('my listings show queue size', /\d waiting/.test(body()), body().slice(0, 260));
 await tap('Give to next', 'First in line');
-ok('confirm sheet names the next student', body().includes('Aman'));
+ok('confirm sheet names the next student', body().includes('Ishwar'));
 await tap('Confirm hand-off', 'Handed over');
-ok('receipt shows who received it + their email', body().includes('aman@geu.ac.in'));
+ok('receipt shows who received it + their email', body().includes('ishwar@geu.ac.in'));
 await tap('Done', 'Taken');
 ok('handed-off listing marked taken', body().includes('Taken'));
 
 /* -------------------------------------------------------------- skills */
 section('Skills · exchange circle');
 await tap('Skills', 'What do you want to learn?');
+if (!ON.circles) {
+  ok('the circle engine is not on the screen at launch', !body().includes('Exchange circle') && !body().includes('we look for a circle'), body().slice(0, 300));
+}
+if (ON.circles) {
 await type(document.querySelector('#barter-skill'), 'python');
 await tap('Find swaps', 'Exchange circle');
 ok('no direct swap → circle card', body().includes('Exchange circle'));
 ok('circle chain labelled “learns … from …”', body().includes('learns') && body().includes('from'));
-ok('circle contains all three people', ['Gunmay', 'Aman', 'Kunal'].every((n) => body().includes(n)));
+ok('circle contains all three people', ['Gunmay', 'Ishwar', 'Gaurav'].every((n) => body().includes(n)));
 ok('circle drawn as ring of avatars with arrows', all('svg path[marker-end]').length >= 3 && all('[aria-label], .card').length > 0, `arcs=${all('svg path[marker-end]').length}`);
 await tap('Send request to everyone in the circle', 'Request sent to');
 ok('toast confirms circle dispatch', body().includes('Request sent to 2 people'));
 await waitFor('Sent to 2 people');
 ok('button flips to the sent state', body().includes('Sent to 2 people'));
+}
 
 section('Skills · paid tutors and teaching');
+if (!ON.tutors) {
+  ok('no Paid tab with the switch off', !byText('Paid', 'button'), screenButtons().slice(0, 20));
+}
+if (ON.tutors) {
 await tap('Paid', 'Request session');
 ok('tutor board loads with prices', body().includes('per hour') && body().includes('₹'));
 ok('own tutor listing hidden from own search', !body().includes('C++ from basics'));
@@ -258,6 +291,7 @@ const resumeSwitch = await awaitSwitch(0);
 await clickEl(resumeSwitch);
 await waitFor(() => body().includes('Accepting students'));
 ok('resume brings the listing back', body().includes('Accepting students'));
+}
 
 /* ------------------------------------------------------------ activity */
 section('Activity · privacy then contact');
@@ -265,12 +299,17 @@ await tap('Activity', 'Sent to you');
 ok('received tab lists pending requests', body().includes('Sent to you'));
 ok('pending cards expose Accept and Decline', !!byText('Accept') && !!byText('Decline'));
 ok('email hidden until accepted', !body().includes('asha@geu.ac.in'));
-await tap('Sent', 'Sent by you');
-ok('sent tab shows my outgoing requests', body().includes('Sent by you') && (body().includes('Skill swap') || body().includes('Exchange circle')));
+await tap('Sent', ON.tutors ? 'Sent by you' : 'You have not asked anyone for anything');
+ok(
+  ON.tutors ? 'sent tab shows my outgoing requests' : 'the sent tab is honestly empty with the tutor board off',
+  ON.tutors ? body().includes('Sent by you') && (body().includes('Paid session') || body().includes('Skill swap')) : body().includes('You have not asked anyone for anything'),
+  body().slice(0, 240)
+);
 await tap('Received', 'Accept');
 await tap('Accept', 'asha@geu.ac.in');
 ok('accepting reveals the email', body().includes('asha@geu.ac.in'));
 ok('copy + mail actions available', !!byText('Copy') && !!byText('Email'));
+ok('an accepted contact with a number gets a WhatsApp chat button', body().includes('Chat on WhatsApp') && !!document.querySelector('a[href^="https://wa.me/91"]'), document.querySelector('a[href^="https://wa.me/"]')?.getAttribute('href'));
 const mailtos = all('a[href^="mailto:"]').map((a) => a.getAttribute('href'));
 ok(
   'email button is a mailto link with a prefilled subject',
@@ -282,9 +321,13 @@ ok('badge dropped after handling a request', !body().includes('2 new'), body().s
 
 /* ------------------------------------- circles: consensus while you watch */
 section('Activity · a circle closes while you are looking at it');
+if (!ON.circles) {
+  ok('no Circles tab with the switch off', !byText('Circles', 'button'), screenButtons().slice(0, 20));
+}
+if (ON.circles) {
 await tap('Circles', 'Waiting on');
 ok('the circle I sent is listed as waiting', body().includes('Python') && body().includes('Waiting on 2'), body().slice(0, 300));
-ok('nobody\u2019s email is on the card yet', !body().includes('aman@geu.ac.in'));
+ok('nobody\u2019s email is on the card yet', !body().includes('ishwar@geu.ac.in'));
 
 // both other members answer while the in-app broadcast is muted, so the only
 // thing that can move this screen is the poll the app runs on its own
@@ -292,23 +335,30 @@ await act(async () => {
   // the in-app broadcast is muted so nothing the UI shows can be credited to a
   // push: the timer is the only thing that can move this screen
   await api.setNotifyMuted(true);
-  for (const mail of ['aman@geu.ac.in', 'kunal@geu.ac.in']) {
-    await api.login({ email: mail, password: '123456' });
+  for (const mail of ['ishwar@geu.ac.in', 'gaurav@geu.ac.in']) {
+    await api.requestCode(mail);
+    await api.verifyCode(mail, '123456');
     const theirs = (await api.getMyCircles()).circles.find((c) => c.canAnswer);
     if (theirs) await api.answerCircle(theirs.id, true);
   }
-  await api.login({ email: 'gunmay@geu.ac.in', password: '123456' }); // back to whoever the UI is signed in as
+  await api.requestCode('gunmay@geu.ac.in');
+  await api.verifyCode('gunmay@geu.ac.in', '123456'); // back to whoever the UI is signed in as
   await api.setNotifyMuted(false);
 });
 
 const settled = () =>
-  body().includes('Circle agreed') && body().includes('aman@geu.ac.in') && body().includes('kunal@geu.ac.in');
+  body().includes('Circle agreed') && body().includes('ishwar@geu.ac.in') && body().includes('gaurav@geu.ac.in');
 ok('the timer brings both answers in with no tap', await waitFor(settled, { timeout: 9000 }), body().slice(0, 300));
 ok('consensus is stated as such', body().includes('agreed by everyone'), body().slice(0, 300));
 ok('my own address is not offered back to me', !body().includes('gunmay@geu.ac.in'));
+}
 
 /* --------------------------------------------- activity: rating an exchange */
 section('Activity · one rating per accepted exchange');
+if (!ON.ratings) {
+  ok('no row offers a rating with the switch off', !byText('Rate this exchange') && !byText('Rate', 'button'), body().slice(0, 240));
+}
+if (ON.ratings) {
 await tap('Received', null);
 const rateBtn = byText('Rate this exchange') || byText('Rate');
 ok('the row you both accepted offers a rating', !!rateBtn, body().slice(0, 240));
@@ -324,6 +374,7 @@ ok('the save is acknowledged', body().includes('Rated \u2014 thank you'), body()
 await waitFor(() => !byText('Send 4 stars'));
 await waitFor(() => !byText('Rate this exchange') && !byText('Rate', 'button'));
 ok('the sheet closed and the row stops asking', !byText('Rate this exchange') && !byText('Rate', 'button'), body().slice(0, 300));
+}
 
 /* ------------------------------------------------------------- profile */
 section('Profile · skills, theme, demo reset');
@@ -338,6 +389,9 @@ ok('dark mode toggle applies the class', document.documentElement.classList.cont
 await clickEl(await awaitSwitch('Dark mode'));
 await waitFor(() => !document.documentElement.classList.contains('dark'));
 ok('dark mode can be turned back off', !document.documentElement.classList.contains('dark'));
+const showsAvailability = ON.circles || ON.teams;
+if (!showsAvailability) ok('no availability block when circles and Team Up are both off', !body().includes('When I am free'), body().slice(0, 300));
+if (showsAvailability) {
 await waitFor('When I am free');
 ok('the profile offers the availability editor', body().includes('When I am free'));
 await clickEl(document.querySelector('button[aria-label="Edit when I am free"]'));
@@ -349,6 +403,7 @@ ok('a line that is not a window is refused before anything is sent', body().incl
 await type(document.querySelector('#free-lines'), 'Mon 14:00-17:00\nTue 09:00-11:00');
 await tap('Save windows', 'When I am free');
 ok('a valid pair saves and shows on the profile', await waitFor(() => body().includes('Mon 14:00-17:00')), body().slice(0, 260));
+}
 
 await tap('Edit skills', 'Skills I want to learn');
 ok('skills sheet opens with both lists', !!document.querySelector('#edit-teach') && !!document.querySelector('#edit-learn'));
@@ -359,6 +414,12 @@ await waitFor('Your skills');
 await tap('Save skills');
 await waitFor(() => !body().includes('Skills I want to learn'));
 ok('skill saved and shown on profile', body().includes('Git'), body().slice(0, 260));
+await type(document.querySelector('#wa-number'), '12345');
+await tap('Save number', 'Enter a 10-digit Indian mobile number');
+ok('a bad WhatsApp number is refused under the field', document.querySelector('#wa-number')?.getAttribute('aria-invalid') === 'true' && body().includes('Shown only to students whose request you accept, or who accept yours.'), body().slice(0, 300));
+await type(document.querySelector('#wa-number'), '+91 98123 45670');
+await tap('Save number', 'WhatsApp number saved');
+ok('a good WhatsApp number saves', body().includes('WhatsApp number saved'), body().slice(0, 300));
 await tap('Reset', 'Load demo data?');
 await tap('Load demo data', 'Hi, Gunmay');
 ok('demo reset returns to Home', body().includes('Hi, Gunmay'));
@@ -376,32 +437,37 @@ await waitFor('Log out');
 await tap('Log out', 'Welcome back.');
 ok('signing out drops the token', !dom.window.localStorage.getItem('setu.token'), dom.window.localStorage.getItem('setu.token'));
 ok('and the app is at the front door', body().includes('Welcome back.'));
-await tap('Create an account', 'Join StudentSetu');
+await type(document.querySelector('#login-email'), 'person@gmail.com');
+await tap('Send code', 'College emails must end with @geu.ac.in');
+ok('a non-college email is refused on the sign-in screen', body().includes('College emails must end with @geu.ac.in'), body().slice(0, 300));
+await type(document.querySelector('#login-email'), 'test.taster@geu.ac.in');
+await tap('Send code', 'We sent a code to test.taster@geu.ac.in');
+ok('a new email hands over to the code screen, not the app', body().includes('We sent a code to test.taster@geu.ac.in'), body().slice(0, 300));
+ok('the dev code is only on screen because hints are on', document.querySelector('#verify-code')?.value === '123456', document.querySelector('#verify-code')?.value);
+ok('resend is cooling down and Change email is offered', /Resend code in \d+s/.test(body()) && body().includes('Change email'), body().slice(0, 300));
+await type(document.querySelector('#verify-code'), '000000');
+await tap('Confirm and continue', 'That code is not right');
+ok('a wrong code shows its error under the field', body().includes('That code is not right') && document.querySelector('#verify-code')?.getAttribute('aria-invalid') === 'true', body().slice(0, 300));
+await type(document.querySelector('#verify-code'), '123456');
+await tap('Confirm and continue', 'Verified email: test.taster@geu.ac.in');
+ok('the right code opens the profile form', body().includes('Create your profile') && body().includes('Verified email: test.taster@geu.ac.in'), body().slice(0, 300));
 await type(document.querySelector('#reg-name'), 'Test Taster');
-await type(document.querySelector('#reg-email'), 'test.taster@geu.ac.in');
 await selectOption(document.querySelector('#reg-branch'), 'CSE');
-await selectOption(document.querySelector('#reg-year'), '2');
-await type(document.querySelector('#reg-password'), 'secret123');
-await type(document.querySelector('#reg-teaches'), 'Sketching');
-await pressEnter(document.querySelector('#reg-teaches'));
-ok('the chip lands in the form before submitting', !!byText('Sketching', 'span'), body().slice(0, 200));
-// Two setup steps, no new assertion: the form now requires the consent ticks before it
-// will submit, so the flow that registers a student has to tick them, exactly as a real
-// student must. Everything this file asserts about the flow is unchanged.
+await selectOption(document.querySelector('#reg-year'), '6');
 await tap('I am 18 or older');
 await tap('I agree to the privacy policy and terms');
-await tap('Join StudentSetu', 'Confirm your email');
-ok('register hands over to the code screen, not the app', body().includes('We sent a code to test.taster@geu.ac.in'), body().slice(0, 300));
-ok('the dev code is only on screen because hints are on', document.querySelector('#verify-otp')?.value === '123456', document.querySelector('#verify-otp')?.value);
-await tap('Confirm and continue', 'Hi, Test');
-ok('the confirmed account is signed in', body().includes('Hi, Test'), body().slice(0, 300));
+await tap('Join StudentSetu', 'Hi, Test');
+ok('the completed profile is signed in and lands Home', body().includes('Hi, Test'), body().slice(0, 300));
 await clickEl(document.querySelector('button[aria-label="Open your profile"]'));
-await waitFor('When I am free');
+await waitFor('GEU verified');
 ok('a brand new profile is already verified', body().includes('GEU verified'), body().slice(0, 300));
 ok('and it carries no history yet', body().includes('Items listed') && !body().includes('handed over'));
 await tap('Log out', 'Welcome back.');
-await tap('Try demo as Gunmay', 'Hi, Gunmay');
-ok('back to the demo account, no code needed', body().includes('Hi, Gunmay'), body().slice(0, 240));
+await type(document.querySelector('#login-email'), 'gunmay@geu.ac.in');
+await tap('Send code', 'We sent a code to gunmay@geu.ac.in');
+await tap('Confirm and continue', 'Hi, Gunmay');
+ok('back to the demo account with its emailed code', body().includes('Hi, Gunmay'), body().slice(0, 240));
+ok('only the newest toast shows after sign-in', !body().includes('We sent a 6-digit code') && all('[role="status"]').length <= 1, `toasts=${all('[role="status"]').length}`);
 ok('the token in storage is the demo user', dom.window.localStorage.getItem('setu.token') === 'u1', dom.window.localStorage.getItem('setu.token'));
 
 /* ------------------------------------------------------- error states */
@@ -421,6 +487,10 @@ ok('recovers after the failure mode is off', body().includes('listings'), body()
 
 /* ------------------------------------------------------------- team up */
 section('Team Up · browse, filter, post, apply');
+if (!ON.teams) {
+  ok('no Team Up tab, no team route, nothing to browse', !byText('Team Up', 'button'), screenButtons().slice(0, 24));
+}
+if (ON.teams) {
 await tap('Team Up');
 await waitFor(() => body().includes('SIH internal round') && body().includes('3 teams open'));
 ok('the tab lists every open team', body().includes('3 teams open'), body().slice(0, 300));
@@ -485,12 +555,12 @@ await waitFor('Sent');
 await clickEl(byText('Sent'));
 await waitFor(() => body().includes('Team ·'));
 ok('the application shows in Activity as a Team', body().includes('Team ·'), body().slice(0, 300));
+}
 
 /* ------------------------------------------------------------- labels */
 section('Accessibility spot checks');
 await tap('Skills');
-await tap('Paid');
-await tap('Teach');
+if (ON.tutors) { await tap('Paid'); await tap('Teach'); }
 await waitFor('#teach-subject', 3000).catch(() => {});
 await waitFor(() => !!document.querySelector('#teach-subject'));
 const unlabelled = all('input, textarea, select').filter(

@@ -134,14 +134,16 @@ export function toMe(raw) {
   const person = toPerson(raw);
   if (!person) return null;
   // the Team Up fields ride on Me; absent means "not sharing", never a claim
-  return { ...person, ...toTeamPrefs(raw), email: raw.email || '', verified: flag(raw.verified) };
+  return { ...person, ...toTeamPrefs(raw), email: raw.email || '', verified: flag(raw.verified), whatsapp: raw.whatsapp ? String(raw.whatsapp) : null };
 }
 
 /** Contact details, in the shape the copy/email buttons expect. */
-export function toContact(person, email) {
+export function toContact(person, email, whatsapp) {
   if (!person || !email) return null;
+  const contact = typeof email === 'object' ? email : null;
   const base = toPerson(person);
-  return { id: base.id, name: base.name, email, initials: base.initials, color: base.color };
+  const wa = whatsapp || contact?.whatsapp || null;
+  return { id: base.id, name: base.name, email: contact ? contact.email || '' : email, whatsapp: wa ? String(wa) : null, initials: base.initials, color: base.color };
 }
 
 /* --------------------------------------------------------------- items */
@@ -175,6 +177,12 @@ export function toItem(raw, me) {
     modeLabel: MODE_LABEL[mode] || 'Item',
     price: mode === 'sell' ? num(listing.price, 0) : null,
     wants: toList(listing.wantsInReturn ?? listing.wants),
+    photos: Array.isArray(listing.photos)
+      ? listing.photos.map((p) => String(p)).filter(Boolean).slice(0, 3)
+      : listing.photos
+        ? [String(listing.photos)]
+        : [],
+    pickupSpot: listing.pickupSpot ? String(listing.pickupSpot) : null,
     // null = this server does not carry the field at all, so the screen hides it.
     condition: listing.condition === undefined ? null : String(listing.condition || ''),
     description:

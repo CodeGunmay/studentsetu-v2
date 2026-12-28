@@ -20,7 +20,7 @@ import { copyText } from '../lib/hooks';
  * join, or — when it is your own post — hands you the applicants.
  */
 export default function TeamDetail({ id }) {
-  const { pop, toast, version, refreshAll, user } = useApp();
+  const { goBack, toast, version, refreshAll, user } = useApp();
   const state = useAsync(() => api.getTeam(id), [id, version]);
   const [note, setNote] = useState('');
   const [openNote, setOpenNote] = useState(false);
@@ -48,7 +48,7 @@ export default function TeamDetail({ id }) {
   if (state.loading) {
     return (
       <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-        <TopBar title="Team" onBack={pop} right={<span />} />
+        <TopBar title="Team" onBack={goBack} right={<span />} />
         <div className="screen-pad space-y-3 pt-3">
           <CardSkeleton />
           <CardSkeleton />
@@ -59,7 +59,7 @@ export default function TeamDetail({ id }) {
   if (state.error) {
     return (
       <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-        <TopBar title="Team" onBack={pop} right={<span />} />
+        <TopBar title="Team" onBack={goBack} right={<span />} />
         <ErrorState message={state.error.message} onRetry={state.reload} />
       </div>
     );
@@ -67,8 +67,8 @@ export default function TeamDetail({ id }) {
   if (!team) {
     return (
       <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-        <TopBar title="Team" onBack={pop} right={<span />} />
-        <EmptyState icon={Users} title="That team is gone" message="It may have been closed and removed." actionLabel="Back to teams" onAction={pop} />
+        <TopBar title="Team" onBack={goBack} right={<span />} />
+        <EmptyState icon={Users} title="That team is gone" message="It may have been closed and removed." actionLabel="Back to teams" onAction={goBack} />
       </div>
     );
   }
@@ -86,7 +86,7 @@ export default function TeamDetail({ id }) {
 
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-      <TopBar title={team.typeLabel} subtitle={team.isMine ? 'Your post' : `${team.spotsLeft} spot${team.spotsLeft === 1 ? '' : 's'} left`} onBack={pop} right={<span />} />
+      <TopBar title={team.typeLabel} subtitle={team.isMine ? 'Your post' : `${team.spotsLeft} spot${team.spotsLeft === 1 ? '' : 's'} left`} onBack={goBack} right={<span />} />
 
       <div className="no-bar min-h-0 flex-1 overflow-y-auto px-4 pb-10 pt-3">
         <section className="card p-4">
@@ -114,7 +114,7 @@ export default function TeamDetail({ id }) {
               <button
                 type="button"
                 onClick={() => setPersonId(team.owner.id)}
-                className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-bold text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="flex min-h-11 items-center gap-1 rounded-lg px-3 text-[11.5px] font-bold text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 <UserRound size={11} /> View profile
               </button>
@@ -122,7 +122,7 @@ export default function TeamDetail({ id }) {
             <button
               type="button"
               onClick={() => setReportOpen(true)}
-              className="ml-auto flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-bold text-rose-600 transition hover:bg-rose-50 active:scale-95 dark:text-rose-400 dark:hover:bg-rose-500/10"
+              className="ml-auto flex min-h-11 items-center gap-1 rounded-lg px-3 text-[11.5px] font-bold text-rose-600 transition hover:bg-rose-50 active:scale-95 dark:text-rose-400 dark:hover:bg-rose-500/10"
             >
               <Flag size={11} /> Report team
             </button>
@@ -164,7 +164,7 @@ export default function TeamDetail({ id }) {
                     type="button"
                     onClick={() => setPersonId(m.id)}
                     title={`See ${m.name}'s profile`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 py-1 pl-1 pr-2.5 text-[12px] font-semibold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-brand-500/15"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-slate-100 py-2 pl-1 pr-2.5 text-[12px] font-semibold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-brand-500/15"
                   >
                     <Avatar name={m.name} color={m.color} size="xs" ring={false} />
                     {m.name}
@@ -218,13 +218,13 @@ export default function TeamDetail({ id }) {
                         const ok = await copyText(team.ownerContact.email);
                         toast(ok ? 'Email copied to clipboard' : 'Could not copy', ok ? 'success' : 'error');
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1.5 text-[11.5px] font-extrabold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-slate-100 px-3 text-[11.5px] font-extrabold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"
                     >
                       <Copy size={12} /> Copy
                     </button>
                     <a
                       href={`mailto:${team.ownerContact.email}?subject=${encodeURIComponent('StudentSetu — ' + team.title)}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2 py-1.5 text-[11.5px] font-extrabold text-white active:scale-95"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-brand-600 px-3 text-[11.5px] font-extrabold text-white active:scale-95"
                     >
                       Email <ArrowRight size={12} />
                     </a>

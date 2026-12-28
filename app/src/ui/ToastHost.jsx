@@ -11,7 +11,7 @@ export default function ToastHost({ toasts, onDismiss }) {
   if (!toasts.length) return null;
   return (
     <Portal>
-      <div className="pointer-events-none absolute inset-x-3 top-12 z-50 flex flex-col gap-2">
+      <div className="pointer-events-none absolute inset-x-3 top-[max(3rem,calc(env(safe-area-inset-top)+0.75rem))] z-50 flex flex-col gap-2">
         {toasts.map((t) => {
           const tone = TONES[t.type] || TONES.info;
           const Icon = tone.icon;
@@ -33,7 +33,7 @@ export default function ToastHost({ toasts, onDismiss }) {
                       t.onAction();
                       onDismiss(t.id);
                     }}
-                    className="mt-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-[12px] font-bold text-white hover:bg-white/25"
+                    className="mt-1.5 inline-flex min-h-11 items-center rounded-lg bg-white/15 px-3 text-[12px] font-bold text-white hover:bg-white/25"
                   >
                     {t.actionLabel}
                   </button>
@@ -43,7 +43,7 @@ export default function ToastHost({ toasts, onDismiss }) {
                 type="button"
                 onClick={() => onDismiss(t.id)}
                 aria-label="Dismiss"
-                className="-mr-1 grid h-6 w-6 place-items-center rounded-md text-white/60 hover:bg-white/10 hover:text-white"
+                className="-mr-1 grid h-11 w-11 shrink-0 place-items-center rounded-md text-white/60 hover:bg-white/10 hover:text-white"
               >
                 <X size={13} />
               </button>

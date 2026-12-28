@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { USE_MOCK } from '../api/env.js';
+import { FEATURE_RATINGS, USE_MOCK } from '../api/env.js';
 
 /**
  * The one place a score is rendered, so the rule is never broken: a rating that
@@ -11,6 +11,7 @@ import { USE_MOCK } from '../api/env.js';
  * where every review on the campus was seeded, and a real deployment never gets it.
  */
 export default function Rating({ rating, count = 0, size = 11, className = '', prefix = '', demo = USE_MOCK }) {
+  if (!FEATURE_RATINGS) return null;
   const n = Number(count) || 0;
   const score = Number(rating);
   if (!n || !Number.isFinite(score) || score <= 0) {

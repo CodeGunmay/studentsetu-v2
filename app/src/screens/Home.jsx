@@ -30,7 +30,14 @@ export default function Home() {
 
   // "Top tutors" is the server's ranking (GET /api/top-tutors?k=) — re-sorting
   // the price-ordered page locally would call the cheapest tutors the best.
-  const feed = useAsync(() => Promise.all([api.getBrowse({ sort: 'newest', limit: 8 }), api.getTopTutors(6)]), [version]);
+  const feed = useAsync(
+    () =>
+      Promise.all([
+        api.getBrowse({ sort: 'newest', limit: 8 }),
+        api.FEATURE_TUTORS ? api.getTopTutors(6) : Promise.resolve({ tutors: [] }),
+      ]),
+    [version]
+  );
 
   const wantsKey = (user?.wants || []).join('|');
   const matches = useAsync(async () => {
@@ -52,8 +59,8 @@ export default function Home() {
         list.push({ ...s, skill: wanted[i] });
       });
     });
-    const circle = results.find((r) => r.circle)?.circle || null;
-    return { list, circle, circleSkill: results.find((r) => r.circle) ? wanted[results.findIndex((r) => r.circle)] : null };
+    const found = api.FEATURE_CIRCLES ? results.find((r) => r.circle) : null;
+    return { list, circle: found?.circle || null, circleSkill: found ? wanted[results.indexOf(found)] : null };
   }, [wantsKey, version]);
 
   const items = feed.data?.[0]?.items || [];
@@ -73,7 +80,7 @@ export default function Home() {
     <PullRefresh onRefresh={() => Promise.all([feed.reload(), swaps.reload(), matches.reload()])}>
       <div className="min-h-full pb-6">
         {/* hero ---------------------------------------------------------- */}
-        <header className="relative overflow-hidden rounded-b-[30px] bg-brand-600 px-4 pb-16 pt-3 text-white">
+        <header className="relative overflow-hidden rounded-b-[30px] bg-brand-600 px-4 pb-16 pt-[max(0.75rem,env(safe-area-inset-top))] text-white">
           <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-400/40 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-24 left-10 h-40 w-40 rounded-full bg-accent-500/25 blur-2xl" />
           <div className="relative flex items-center gap-3">
@@ -84,7 +91,7 @@ export default function Home() {
                 Graphic Era · {user?.branch} · {user?.yearLabel}
               </p>
             </div>
-            <button type="button" onClick={() => push('profile')} aria-label="Open your profile" className="relative rounded-full active:scale-95">
+            <button type="button" onClick={() => push('profile')} aria-label="Open your profile" className="relative grid min-h-11 min-w-11 place-items-center rounded-full active:scale-95">
               <Avatar name={user?.name} color={user?.color} size="md" ring={false} className="ring-2 ring-white/40" />
               {pendingCount > 0 && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-accent-500 ring-2 ring-brand-600" />}
             </button>
@@ -109,7 +116,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => goTab('items')}
-                  className="inline-flex items-center gap-0.5 text-[12px] font-bold text-brand-600 dark:text-brand-300"
+                  className="inline-flex min-h-11 items-center gap-0.5 px-2 text-[12px] font-bold text-brand-600 dark:text-brand-300"
                 >
                   See all <ArrowRight size={13} />
                 </button>
@@ -130,7 +137,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={() => setQuery(matches.data.suggestion.text)}
-                          className="font-bold text-brand-600 dark:text-brand-300"
+                          className="inline-flex min-h-11 items-center px-1 font-bold text-brand-600 dark:text-brand-300"
                         >
                           Did you mean “{matches.data.suggestion.text}”?
                         </button>
@@ -140,7 +147,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => goTab('skills', { tab: 'barter', skill: debounced.trim() })}
-                    className="flex w-full items-center gap-2 rounded-xl bg-brand-50 px-3 py-2.5 text-left text-[13px] font-bold text-brand-700 dark:bg-brand-500/10 dark:text-brand-200"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-brand-50 px-3 py-2.5 text-left text-[13px] font-bold text-brand-700 dark:bg-brand-500/10 dark:text-brand-200"
                   >
                     <Repeat size={15} /> Look for “{debounced.trim()}” in skill swaps
                     <ArrowRight size={14} className="ml-auto" />
@@ -165,7 +172,7 @@ export default function Home() {
               <FeatureCard
                 icon={GraduationCap}
                 title="Skills"
-                sub="Barter + paid tutors"
+                sub={api.FEATURE_TUTORS ? 'Barter + paid tutors' : 'Teach a skill, learn one back'}
                 onClick={() => goTab('skills')}
                 tone="bg-purple-500"
               />
@@ -316,6 +323,7 @@ export default function Home() {
         </section>
 
         {/* top tutors ----------------------------------------------------- */}
+        {api.FEATURE_TUTORS && (
         <section className="mt-7">
           <Row
             title="Top tutors"
@@ -363,6 +371,7 @@ export default function Home() {
             ))}
           </Row>
         </section>
+        )}
 
         {feed.loading && (
           <div className="mt-6 space-y-3 px-4">

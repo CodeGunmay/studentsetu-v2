@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useApp } from '../context/AppContext';
 import { X } from 'lucide-react';
 import Portal from './Portal';
 
@@ -9,6 +10,15 @@ import Portal from './Portal';
 export default function BottomSheet({ open, title, subtitle, onClose, children, footer, maxH = '82%' }) {
   const [mounted, setMounted] = useState(open);
   const [closing, setClosing] = useState(false);
+  const registerSheet = useApp()?.registerSheet;
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  // while open, this sheet is the one goBack() closes first
+  useEffect(() => {
+    if (!open || !registerSheet) return undefined;
+    return registerSheet(() => closeRef.current?.());
+  }, [open, registerSheet]);
 
   useEffect(() => {
     if (open) {
@@ -35,7 +45,7 @@ export default function BottomSheet({ open, title, subtitle, onClose, children, 
 
   return (
     <Portal>
-      <div className={`pointer-events-auto absolute inset-0 z-40 flex flex-col justify-end`}>
+      <div className="pointer-events-auto absolute inset-0 z-40 flex flex-col justify-end pt-[env(safe-area-inset-top)]">
         <button
           type="button"
           aria-label="Close"
@@ -62,13 +72,13 @@ export default function BottomSheet({ open, title, subtitle, onClose, children, 
               type="button"
               onClick={onClose}
               aria-label="Close sheet"
-              className="-mr-1 mt-6 grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+              className="-mr-1 mt-6 grid h-11 w-11 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
             >
               <X size={16} />
             </button>
           </div>
-          <div className="no-bar min-h-0 flex-1 overflow-y-auto px-5 pb-2">{children}</div>
-          {footer && <div className="border-t hairline bg-white/90 px-5 pb-5 pt-3 dark:bg-slate-900/90">{footer}</div>}
+          <div className="no-bar min-h-0 flex-1 overflow-y-auto px-5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">{children}</div>
+          {footer && <div className="border-t hairline bg-white/90 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 dark:bg-slate-900/90">{footer}</div>}
         </div>
       </div>
     </Portal>

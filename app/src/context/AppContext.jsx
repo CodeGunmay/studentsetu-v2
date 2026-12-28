@@ -8,7 +8,7 @@ export const useApp = () => useContext(AppCtx);
 
 /**
  * The tab order. Team Up is only in it when the feature is enabled, so a
- * deployment with VITE_TEAMUP_API off has no fifth tab to highlight — and no
+ * deployment with VITE_FEATURE_TEAMUP off has no fifth tab to highlight — and no
  * screen that could ask for it.
  */
 export const TABS = api.TEAMS_ENABLED
@@ -37,6 +37,8 @@ export function AppProvider({ children }) {
     typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
   );
   const toastTimers = useRef(new Map());
+  const sheetStack = useRef([]); // closers of open sheets, last one on top
+  const backRef = useRef(null); // latest goBack, for the popstate listener
 
   const bump = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -121,7 +123,9 @@ export function AppProvider({ children }) {
     (message, type = 'info', opts = {}) => {
       const id = ++toastSeq;
       const item = { id, message, type, ...opts };
-      setToasts((list) => [...list.slice(-2), item]);
+      toastTimers.current.forEach((timer) => clearTimeout(timer));
+      toastTimers.current.clear();
+      setToasts([item]);
       const timer = setTimeout(() => dismissToast(id), opts.duration ?? 3200);
       toastTimers.current.set(id, timer);
       return id;
@@ -156,13 +160,69 @@ export function AppProvider({ children }) {
     setStack([{ name, params }]);
   }, []);
 
+  // BottomSheet registers its closer here while it is open, so back can close
+  // the top sheet first instead of popping the screen underneath it.
+  const registerSheet = useCallback((close) => {
+    const entry = { close };
+    sheetStack.current.push(entry);
+    return () => {
+      const i = sheetStack.current.lastIndexOf(entry);
+      if (i >= 0) sheetStack.current.splice(i, 1);
+    };
+  }, []);
+
+  /**
+   * The one back action. True = handled here (a sheet closed, or one screen
+   * popped). False = already on a root tab: nothing to pop, so the caller may
+   * exit (browser leaves the app; a native wrapper should exit the app).
+   * A later Capacitor/Android back listener calls this same function.
+   */
+  const goBack = useCallback(() => {
+    const entry = sheetStack.current.pop();
+    if (entry) {
+      entry.close();
+      return true;
+    }
+    if (stack.length > 1) {
+      pop();
+      return true;
+    }
+    return false;
+  }, [pop, stack]);
+  backRef.current = goBack;
+
+  /* Browser back: one sentinel history entry stands in for the app. A handled
+     back re-arms it; an unhandled one (root tab) is left popped so the browser
+     can leave — the web version of "back at the root exits". */
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.history) return undefined;
+    const state = { setuBack: true };
+    try {
+      window.history.replaceState(state, '');
+      window.history.pushState(state, '');
+    } catch {
+      return undefined;
+    }
+    const onPop = () => {
+      if (backRef.current?.()) {
+        try {
+          window.history.pushState(state, '');
+        } catch {
+          /* history unavailable: the in-app back has still happened */
+        }
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   /* session ------------------------------------------------------------- */
   const refreshUser = useCallback(() => api.getMe().then(setUser).catch(() => {}), []);
 
   // A protected route answered 401: the token is dead, so the signed-in person, the
   // cached read of them and every screen stacked on top of that have to go with it.
-  // A wrong password is deliberately NOT this path — the client exempts /api/login,
-  // so that sentence stays on the form where it was earned.
+  // A wrong sign-in code is deliberately NOT this path — the client exempts the
+  // auth routes, so that sentence stays on the form where it was earned.
   useEffect(
     () =>
       addUnauthorizedHandler(() => {
@@ -175,6 +235,9 @@ export function AppProvider({ children }) {
   );
 
   const signIn = useCallback(async (result) => {
+    toastTimers.current.forEach((timer) => clearTimeout(timer));
+    toastTimers.current.clear();
+    setToasts([]);
     setUser(result.user ?? (await api.getMe()));
     setStack([{ name: 'home', params: {} }]);
     setAnim({ key: ++toastSeq, dir: 'fade' });
@@ -199,6 +262,8 @@ export function AppProvider({ children }) {
       current,
       push,
       pop,
+      goBack,
+      registerSheet,
       replaceTop,
       goTab,
       anim,
@@ -223,6 +288,8 @@ export function AppProvider({ children }) {
       current,
       push,
       pop,
+      goBack,
+      registerSheet,
       replaceTop,
       goTab,
       anim,

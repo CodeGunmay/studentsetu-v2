@@ -29,17 +29,24 @@
   VITE_API_BASE = "https://YOUR-API-HOST"
 
   # no demo hints of any kind in a deployed build — not even in the demo build
-  # above: the dev OTP prefill and the demo password hint are dev-server only. Both
+  # above: the demo code prefill is dev-server only. Both
   # names are pinned off, because the app reads VITE_DEMO_HINTS and
   # VITE_SHOW_DEV_OTP is the API team's spelling for the same switch.
   VITE_DEMO_HINTS = "false"
   VITE_SHOW_DEV_OTP = "false"
 
-  # Team Up (hackathons · Project · study groups) is a separate switch — see CHANGES.md §7.
-  # Pinned "false" so that whoever flips VITE_USE_MOCK to "false" gets a deploy with no
-  # Team Up at all until the /api/teams routes exist, rather than a tab that errors.
-  # The demo build above shows Team Up regardless, because the mock answers it locally.
-  VITE_TEAMUP_API = "false"
+  # The four launch switches, pinned off. They are off by default in the code as
+  # well, so this block is what a deploy says out loud: the public bundle is the
+  # launch feature set — items (free, barter, sell) and direct skill swaps. To
+  # preview one of the hidden features, set it to "true" here and redeploy; no
+  # visitor can turn anything on from the running site, these are build-time.
+  VITE_FEATURE_CIRCLES = "false"
+  VITE_FEATURE_TEAMUP = "false"
+  VITE_FEATURE_TUTORS = "false"
+  VITE_FEATURE_RATINGS = "false"
+
+  # the web build keeps its offline shell; a mobile build sets this to "true"
+  VITE_DISABLE_SW = "false"
 
 # The service worker must never come from cache, or updates would take a visit to land.
 [[headers]]

@@ -82,7 +82,7 @@ export default function Teams({ type = 'all', tab: initialTab = 'browse' } = {})
                         type="button"
                         onClick={() => setTeamType(t.value)}
                         aria-pressed={active}
-                        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition active:scale-95 ${
+                        className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition active:scale-95 ${
                           active
                             ? style
                               ? `${style.chip} ring-2`
@@ -122,7 +122,7 @@ export default function Teams({ type = 'all', tab: initialTab = 'browse' } = {})
                               setQ('');
                               setTeamType('all');
                             }}
-                            className="h-8 rounded-full px-2.5 text-[12.5px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-11 items-center rounded-full px-3 text-[12.5px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                           >
                             Clear
                           </button>
@@ -131,7 +131,7 @@ export default function Teams({ type = 'all', tab: initialTab = 'browse' } = {})
                           type="button"
                           onClick={() => setSortSheet(true)}
                           aria-label="Sort teams"
-                          className="inline-flex h-8 items-center gap-1 rounded-full bg-slate-100 px-2.5 text-[12.5px] font-bold text-slate-700 ring-1 ring-slate-200 transition active:scale-95 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-full bg-slate-100 px-3 text-[12.5px] font-bold text-slate-700 ring-1 ring-slate-200 transition active:scale-95 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
                         >
                           <ArrowUpDown size={12} /> {sortChip}
                         </button>

@@ -13,7 +13,11 @@ export default function BottomNav() {
   const { current, goTab, pendingCount } = useApp();
   // Team Up only appears in the bar when the feature is on; nothing else changes.
   const tabs = ALL_TABS.filter((t) => TABS.includes(t.name));
-  const root = TABS.includes(current.name) ? current.name : TAB_OF[current.name] || 'home';
+  const root = ['profile', 'legal', 'help'].includes(current.name)
+    ? null
+    : TABS.includes(current.name)
+      ? current.name
+      : TAB_OF[current.name] || 'home';
 
 
   return (
@@ -66,7 +70,6 @@ const TAB_OF = {
   team: 'teams',
   postTeam: 'teams',
   activity: 'activity',
-  profile: 'home',
   home: 'home',
 };
 

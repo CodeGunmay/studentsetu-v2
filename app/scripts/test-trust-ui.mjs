@@ -58,6 +58,7 @@ const { act } = await import('react');
 const { default: App } = await import('../src/App.jsx');
 const { AppProvider } = await import('../src/context/AppContext.jsx');
 const api = (await import('../src/api')).default;
+const { contentKinds } = await import('../src/lib/format.js');
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const body = () => document.body.textContent.replace(/\s+/g, ' ');
@@ -156,24 +157,29 @@ const joinButton = () => byText('Join StudentSetu');
 
 /* ------------------------------------------------------------------ consent */
 section('The consent gate is part of the form, not a note under it');
-ok('the app opens at the front door', await waitFor('Log in with your GEU email'), body().slice(0, 160));
-await tap('Create an account', 'Join StudentSetu');
+ok('the app opens at the front door', await waitFor('Enter your college email'), body().slice(0, 160));
+await type('login-email', 'person@gmail.com');
+await tap('Send code', 'College emails must end with @geu.ac.in');
+ok('a non-college email is refused before any code is sent', body().includes('College emails must end with @geu.ac.in'), body().slice(0, 240));
+await type('login-email', 'trust.tester@geu.ac.in');
+await tap('Send code', 'We sent a code to trust.tester@geu.ac.in');
+ok('a new email hands over to the code screen', body().includes('We sent a code to trust.tester@geu.ac.in'), body().slice(0, 240));
+await type('verify-code', '000000');
+await tap('Confirm and continue', 'That code is not right');
+ok('a wrong code shows its error under the field', body().includes('That code is not right') && document.getElementById('verify-code')?.getAttribute('aria-invalid') === 'true', body().slice(0, 240));
+await type('verify-code', '123456');
+await tap('Confirm and continue', 'Verified email: trust.tester@geu.ac.in');
+ok('the right code opens the profile form', body().includes('Create your profile'), body().slice(0, 240));
 ok('the register form is on screen', body().includes('Create your profile'), body().slice(0, 200));
 ok('the panel says what is collected', body().includes('What we collect and why'), body().slice(0, 300));
 ok('…names the skills, the free time and the listings', body().includes('The skills you teach and want to learn') && body().includes('When you are free') && body().includes('Your listings, tutor listings and requests'));
 ok('…says contact details unlock only after acceptance', body().includes('Contact details are shared only after a request is accepted'));
 ok('…and that the account can be deleted', body().includes('You can delete your account any time'));
+ok('…and names the optional WhatsApp number', body().includes('Your WhatsApp number, if you add one'), body().slice(0, 300));
 await type('reg-name', 'Trust Tester');
-await type('reg-email', 'trust.tester@geu.ac.in');
 await pick('reg-branch', 'CSE');
 await pick('reg-year', '2');
-await type('reg-password', 'secret123');
-await type('reg-teaches', 'Sketching');
-await act(async () => {
-  document.getElementById('reg-teaches').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-  await wait(20);
-});
-ok('the form is filled and the chip landed', !!byText('Sketching', 'span'), body().slice(0, 200));
+ok('the form is filled and the verified email is shown', body().includes('Verified email: trust.tester@geu.ac.in'), body().slice(0, 200));
 ok('the button is off while neither box is ticked', joinButton()?.disabled === true, { disabled: joinButton()?.disabled });
 ok('both boxes are real checkboxes, off to start', document.getElementById('reg-consent-age')?.getAttribute('aria-checked') === 'false' && document.getElementById('reg-consent-policy')?.getAttribute('aria-checked') === 'false');
 await tap('Read the privacy policy', '[Final text to be added]');
@@ -182,33 +188,20 @@ ok('the legal page says its text is not written yet', body().includes('Final tex
 ok('the page is titled, so it is a document and not a modal', body().includes('Privacy policy'), body().slice(0, 200));
 ok('nothing that reads like legal wording was written for us', !/whereas|hereby|shall be deemed|we reserve the right/i.test(body()), body().slice(0, 200));
 await tapBack();
-ok('back on the form, which is still the form', !!document.getElementById('reg-consent-age') && !!document.getElementById('reg-email'));
+ok('back on the form, which is still the form', !!document.getElementById('reg-consent-age') && !!document.getElementById('reg-name'));
 // Honest note: reading the policy and coming back starts the register form again —
 // its state lives in the screen, and this app keeps no draft store. So the fields are
 // filled again here the way a student would refill them, and the ticks are re-checked
 // below for the same reason.
 await type('reg-name', 'Trust Tester');
-await type('reg-email', 'trust.tester@geu.ac.in');
 await pick('reg-branch', 'CSE');
 await pick('reg-year', '2');
-await type('reg-password', 'secret123');
-await type('reg-teaches', 'Sketching');
-await act(async () => {
-  document.getElementById('reg-teaches').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-  await wait(20);
-});
 ok('the button is off again on a fresh form', joinButton()?.disabled === true, { disabled: joinButton()?.disabled });
 await tick('reg-consent-age');
 ok('one tick is not enough: the button stays off', joinButton()?.disabled === true && document.getElementById('reg-consent-age').getAttribute('aria-checked') === 'true');
 await tick('reg-consent-policy');
 ok('both ticks, and the button is live', joinButton()?.disabled === false);
-await tap('Join StudentSetu', 'Confirm your email');
-ok('registration hands over to the code screen', body().includes('We sent a code to trust.tester@geu.ac.in'), body().slice(0, 240));
-// The code screen prefills the dev OTP only while demo hints are on; fill it by hand
-// if they are not, so this suite does not depend on a build flag.
-const otpBox = document.getElementById('verify-otp');
-if (otpBox && !otpBox.value) await type('verify-otp', '123456');
-await tap('Confirm and continue', 'Hi, Trust');
+await tap('Join StudentSetu', 'Hi, Trust');
 ok('and the new student is signed in', body().includes('Hi, Trust'), body().slice(0, 200));
 
 /* ------------------------------------------------------------------ reports */
@@ -260,7 +253,12 @@ await tap('Block student');
 await tap('Block');
 // Wait for the sentence, not the word: the sheet's own copy contains “Blocked students”
 // while the confirm step is up, so a loose match would pass before the toast exists.
-ok('the toast says exactly what the block does', await waitFor('Blocked Asha — their listings, teams and requests are hidden from you'), body().slice(-260));
+const kinds = contentKinds(api);
+ok(
+  'the toast says exactly what the block does',
+  await waitFor(`Blocked Asha — their ${kinds} and requests are hidden from you`),
+  body().slice(-260)
+);
 ok('the sheet closes itself once it is done', await waitFor(() => !body().includes('Block this student?')), body().slice(-200));
 ok('and the block is on the record', (await api.getBlockedStudents()).students.map((row) => row.id).join(',') === 'u4');
 await tap('Items', 'Sort');

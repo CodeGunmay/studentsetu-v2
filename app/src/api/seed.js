@@ -23,8 +23,8 @@ export const CATEGORIES = [
 
 export const BRANCHES = ['CSE', 'IT', 'ECE', 'ME', 'CE', 'Other'];
 
-/** Mock-only login shown in the demo hint (never in a production build). */
-export const DEMO_ACCOUNT = { email: 'gunmay@geu.ac.in', password: '123456' };
+/** Mock-only demo student (never signed in with a secret: the code flow signs them in). */
+export const DEMO_ACCOUNT = { email: 'gunmay@geu.ac.in' };
 
 let clock = Date.now();
 
@@ -38,13 +38,13 @@ export function createSeed() {
       id: 'u1',
       name: 'Gunmay',
       email: 'gunmay@geu.ac.in',
-      password: '123456',
       branch: 'CSE',
       year: 3,
       teaches: ['C++', 'DBMS'],
       wants: ['Python'],
       color: 'indigo',
       verified: true,
+      whatsapp: '9812345670',
       freeTime: ['Mon 14:00-18:00', 'Tue 9:00-11:00', 'Thu 16:00-19:00'],
       rating: 4.9,
       ratingCount: 27,
@@ -58,9 +58,8 @@ export function createSeed() {
     },
     {
       id: 'u2',
-      name: 'Aman',
-      email: 'aman@geu.ac.in',
-      password: '123456',
+      name: 'Ishwar',
+      email: 'ishwar@geu.ac.in',
       branch: 'CSE',
       year: 4,
       teaches: ['Python'],
@@ -74,9 +73,8 @@ export function createSeed() {
     },
     {
       id: 'u3',
-      name: 'Kunal',
-      email: 'kunal@geu.ac.in',
-      password: '123456',
+      name: 'Gaurav',
+      email: 'gaurav@geu.ac.in',
       branch: 'CSE',
       year: 2,
       teaches: ['DSA'],
@@ -92,13 +90,13 @@ export function createSeed() {
       id: 'u4',
       name: 'Asha',
       email: 'asha@geu.ac.in',
-      password: '123456',
       branch: 'ECE',
       year: 3,
       teaches: ['Maths', 'Physics'],
       wants: ['DBMS'],
       color: 'rose',
       verified: true,
+      whatsapp: '9812345671',
       freeTime: ['Tue 9:00-11:00', 'Thu 16:00-19:00', 'Sat 8:00-12:00'],
       rating: 4.8,
       ratingCount: 41,
@@ -108,7 +106,6 @@ export function createSeed() {
       id: 'u5',
       name: 'Ravi',
       email: 'ravi@geu.ac.in',
-      password: '123456',
       branch: 'ME',
       year: 4,
       teaches: ['DBMS'],
@@ -132,6 +129,8 @@ export function createSeed() {
       price: null,
       wants: [],
       condition: 'Good',
+      pickupSpot: 'Main gate',
+      photos: ['data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22><rect width=%22800%22 height=%22600%22 fill=%22%23dbeafe%22/><rect x=%22250%22 y=%22120%22 width=%22300%22 height=%22360%22 rx=%2224%22 fill=%22%232563eb%22/><rect x=%22285%22 y=%22160%22 width=%22230%22 height=%2270%22 rx=%2210%22 fill=%22%23eff6ff%22/><circle cx=%22320%22 cy=%22290%22 r=%2218%22 fill=%22%23ffffff%22/><circle cx=%22400%22 cy=%22290%22 r=%2218%22 fill=%22%23ffffff%22/><circle cx=%22480%22 cy=%22290%22 r=%2218%22 fill=%22%23ffffff%22/></svg>', 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22><rect width=%22800%22 height=%22600%22 fill=%22%23fef3c7%22/><rect x=%22250%22 y=%22120%22 width=%22300%22 height=%22360%22 rx=%2224%22 fill=%22%23d97706%22/><rect x=%22285%22 y=%22160%22 width=%22230%22 height=%2270%22 rx=%2210%22 fill=%22%23eff6ff%22/><circle cx=%22320%22 cy=%22290%22 r=%2218%22 fill=%22%23ffffff%22/><circle cx=%22400%22 cy=%22290%22 r=%2218%22 fill=%22%23ffffff%22/><circle cx=%22480%22 cy=%22290%22 r=%2218%22 fill=%22%23ffffff%22/></svg>'],
       description:
         'Casio fx-991EX. I got a duplicate from home, so this one is free for a junior. Battery cover has a scratch, works perfectly.',
       available: true,
@@ -147,6 +146,7 @@ export function createSeed() {
       price: null,
       wants: ['Physics notes'],
       condition: 'Like new',
+      pickupSpot: 'Library',
       description:
         'Full semester DSA notes — graphs, DP, trees, with the previous year question marks. Neat and exam ready.',
       available: true,
@@ -162,6 +162,7 @@ export function createSeed() {
       price: 250,
       wants: [],
       condition: 'Good',
+      pickupSpot: 'Canteen',
       description: 'Deitel 4th edition, no torn pages, light highlighting in chapters 1-6. Selling because semester ended.',
       available: true,
       waitlist: [],
@@ -176,6 +177,7 @@ export function createSeed() {
       price: 150,
       wants: [],
       condition: 'Fair',
+      pickupSpot: 'CS/IT block',
       description: 'Standard white lab coat, size M. Two small ink marks on the pocket, washed and ready.',
       available: true,
       waitlist: [],
@@ -190,6 +192,7 @@ export function createSeed() {
       price: null,
       wants: [],
       condition: 'Good',
+      pickupSpot: 'Boys hostel',
       description: 'Drawing board drafter with ink pen. Free to whoever is in the 1st year drawing batch this week.',
       available: true,
       waitlist: [],
@@ -204,6 +207,7 @@ export function createSeed() {
       price: 400,
       wants: [],
       condition: 'Like new',
+      pickupSpot: 'Near ECE lab',
       description: '10x/1x probes + grab clips, tested on the ECE lab scope. Extra set from project team.',
       available: true,
       waitlist: [],
@@ -218,6 +222,7 @@ export function createSeed() {
       price: null,
       wants: [],
       condition: 'New',
+      pickupSpot: 'Girls hostel',
       description: 'Unused pack, half is fine too. Pickup at B-block hostel.',
       available: true,
       waitlist: [],
@@ -232,6 +237,7 @@ export function createSeed() {
       price: null,
       wants: ['Python notes'],
       condition: 'Good',
+      pickupSpot: 'Library entrance',
       description: 'My C++ / OOP notes with the lab viva questions at the end. Happy to swap for anything Python related.',
       available: true,
       waitlist: [],
@@ -246,6 +252,7 @@ export function createSeed() {
       price: null,
       wants: [],
       condition: 'Good',
+      pickupSpot: 'Boys hostel',
       description: 'LED desk lamp with clamp, two brightness levels. Giving it away since I am moving rooms.',
       available: true,
       waitlist: ['u2', 'u4'],
@@ -444,6 +451,7 @@ export function createSeed() {
     circles,
     reports,
     blocks,
+    pendingSignups: [],
     seq: { user: 6, item: 10, tutoring: 6, request: 4, circle: 1, rating: 1, team: 4, report: 1, block: 1 },
     now: () => Date.now(),
   };

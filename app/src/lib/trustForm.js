@@ -22,6 +22,7 @@ export const CONSENT_TICKS = [
 /** What the panel tells a student before they tick anything. Short, and true of the mock. */
 export const COLLECTED = [
   'Your name and college email',
+  'Your WhatsApp number, if you add one',
   'Your branch and year',
   'The skills you teach and want to learn',
   'When you are free',
@@ -31,7 +32,7 @@ export const COLLECTED = [
 
 export const ALSO_TRUE = [
   'Contact details are shared only after a request is accepted, a circle is agreed, or you join the same team',
-  'You can delete your account any time',
+  'You can delete your account any time — your WhatsApp number is deleted with it',
 ];
 
 /**

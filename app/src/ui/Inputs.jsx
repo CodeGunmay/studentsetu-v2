@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, Check, Eye, EyeOff, Plus, X } from 'lucide-react';
+import { AlertCircle, Check, Plus, X } from 'lucide-react';
 
 export function Field({ label, htmlFor, error, hint, children, className = '' }) {
   return (
@@ -17,33 +17,6 @@ export function Field({ label, htmlFor, error, hint, children, className = '' })
       ) : hint ? (
         <p className="hint">{hint}</p>
       ) : null}
-    </div>
-  );
-}
-
-export function PasswordInput({ id, value, onChange, error, placeholder, autoComplete, name }) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="relative">
-      <input
-        id={id}
-        name={name}
-        type={show ? 'text' : 'password'}
-        value={value}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={!!error}
-        className={`field pr-12 ${error ? 'field-error' : ''}`}
-      />
-      <button
-        type="button"
-        onClick={() => setShow((s) => !s)}
-        aria-label={show ? 'Hide password' : 'Show password'}
-        className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-      >
-        {show ? <EyeOff size={17} /> : <Eye size={17} />}
-      </button>
     </div>
   );
 }
@@ -106,7 +79,7 @@ export function ChipInput({ id, values = [], onChange, placeholder = 'Type a ski
             type="button"
             onClick={() => onChange(values.filter((_, idx) => idx !== i))}
             aria-label={`Remove ${v}`}
-            className="-mr-1 grid h-5 w-5 place-items-center rounded-md hover:bg-black/10 dark:hover:bg-white/10"
+            className="-my-2.5 -mr-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-md hover:bg-black/10 dark:hover:bg-white/10"
           >
             <X size={12} />
           </button>
@@ -135,7 +108,7 @@ export function ChipInput({ id, values = [], onChange, placeholder = 'Type a ski
         type="button"
         onClick={add}
         aria-label="Add skill"
-        className="grid h-8 w-8 place-items-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
       >
         <Plus size={15} />
       </button>
@@ -144,7 +117,7 @@ export function ChipInput({ id, values = [], onChange, placeholder = 'Type a ski
 }
 
 export function Segmented({ value, onChange, options, size = 'md', className = '', optionClassName = '' }) {
-  const h = size === 'sm' ? 'h-9 text-[13px]' : 'h-11 text-[14px]';
+  const h = size === 'sm' ? 'min-h-11 text-[13px]' : 'min-h-11 text-[14px]';
   return (
     <div className={`flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800/80 ${className}`} role="tablist">
       {options.map((o) => {
@@ -183,13 +156,19 @@ export function Switch({ checked, onChange, label, id, disabled = false }) {
       aria-label={label}
       disabled={disabled}
       onClick={() => (disabled ? undefined : onChange(!checked))}
-      className={`relative h-[26px] w-[46px] shrink-0 rounded-full p-[3px] transition ${
-        checked ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-700'
-      } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+      className={`grid h-11 w-[52px] shrink-0 place-items-center rounded-full transition ${
+        disabled ? 'cursor-not-allowed opacity-50' : ''
+      }`}
     >
       <span
-        className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`}
-      />
+        className={`block h-[26px] w-[46px] rounded-full p-[3px] transition ${
+          checked ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-700'
+        }`}
+      >
+        <span
+          className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`}
+        />
+      </span>
     </button>
   );
 }
@@ -201,7 +180,7 @@ export function PickRow({ title, subtitle, meta, selected, onClick }) {
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${
+      className={`flex min-h-11 w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${
         selected
           ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10'
           : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'
@@ -245,7 +224,7 @@ export function Checkbox({ checked, onChange, label, hint, id, name, error, disa
         aria-disabled={disabled || undefined}
         disabled={disabled}
         onClick={() => (disabled ? undefined : onChange(!checked))}
-        className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${
+        className={`flex min-h-11 w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${
           checked
             ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10'
             : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'

@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 /**
  * No /api proxy, and no SETU_API_TARGET.
@@ -75,6 +78,8 @@ function guardRealModeBuild() {
 }
 
 export default defineConfig({
+  // build-time app version (Profile footer reads __APP_VERSION__)
+  define: { __APP_VERSION__: JSON.stringify(pkg.version || '1.0.0') },
   plugins: [react(), guardRealModeBuild()],
   server: {
     host: '0.0.0.0',

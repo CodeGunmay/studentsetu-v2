@@ -3,8 +3,8 @@
  * checked against the shipped api module (the real one, not a re-write) in mock mode.
  * Run: node scripts/test-trust.mjs
  *
- * Real mode is a separate file (test-trust-real.mjs) on purpose: src/api/env.js reads
- * process.env once when it is imported, so the two modes cannot coexist in one process.
+ * Mock mode only: src/api/env.js reads process.env once when it is imported, so a
+ * second mode would need a second process, and there is no second mode to test.
  */
 const store = new Map();
 globalThis.localStorage = {
@@ -14,6 +14,7 @@ globalThis.localStorage = {
 };
 
 const { default: api } = await import('../src/api/index.js');
+const { getToken } = await import('../src/api/client.js');
 const {
   CONSENT_VERSION,
   CONSENT_TICKS,
@@ -39,6 +40,15 @@ const ok = (label, cond, extra = '') => {
   }
 };
 const section = (t) => console.log(`\n\x1b[1m${t}\x1b[0m`);
+/** The error object itself, for the rules that are about the field, not the words. */
+const grab = async (fn) => {
+  try {
+    await fn();
+    return null;
+  } catch (e) {
+    return e;
+  }
+};
 const throws = async (fn) => {
   try {
     await fn();
@@ -47,8 +57,8 @@ const throws = async (fn) => {
     return e.message;
   }
 };
-/** Sign in and come back as that person. */
-const as = (email, password = '123456') => api.login({ email, password });
+/** Sign in with the emailed code and come back as that person. */
+const as = async (email) => { await api.requestCode(email); return api.verifyCode(email, '123456'); };
 const browse = () => api.getBrowse({ sort: 'newest' });
 const tutors = () => api.searchTutors('', 0, 1000, 'price_asc');
 
@@ -66,33 +76,31 @@ const half = validateConsent({ consentAge: true, consentPolicy: false });
 ok('one tick leaves only the other complaint', Object.keys(half).length === 1 && !!half.consentPolicy, half);
 ok('both ticks clear the form', consentReady({ consentAge: true, consentPolicy: true }));
 
-const gap = await api.register({
+await api.requestCode('gap.ticked@geu.ac.in');
+await api.verifyCode('gap.ticked@geu.ac.in', '123456');
+const gap = await api.completeRegistration('gap.ticked@geu.ac.in', {
   name: 'Gap Ticked',
-  email: 'gap.ticked@geu.ac.in',
   branch: 'CSE',
   year: 1,
-  password: 'secret123',
   teaches: ['Python'],
   consentAge: true,
 });
-await api.verifyOtp({ email: 'gap.ticked@geu.ac.in', otp: '123456' });
 const gapMe = await api.getMe();
 ok('the half-ticked payload is accepted by the API (the gate is the form’s, by design)', gap.ok === true, gap);
 ok('an account that never agreed has no consent and no version', gapMe.consentVersion === null && gapMe.consentAt === null, gapMe);
 ok('the age tick on its own is still kept as an age confirmation', typeof gapMe.ageConfirmedAt === 'number', gapMe.ageConfirmedAt);
 
-const fresh = await api.register({
+await api.requestCode('consent.kid@geu.ac.in');
+await api.verifyCode('consent.kid@geu.ac.in', '123456');
+const fresh = await api.completeRegistration('consent.kid@geu.ac.in', {
   name: 'Consent Kid',
-  email: 'consent.kid@geu.ac.in',
   branch: 'CSE',
   year: 1,
-  password: 'secret123',
   teaches: ['Python'],
   consentAge: true,
   consentPolicy: true,
 });
-ok('register answers with the shape the login screens already read', fresh.ok === true && fresh.email === 'consent.kid@geu.ac.in', fresh);
-await api.verifyOtp({ email: 'consent.kid@geu.ac.in', otp: '123456' });
+ok('completing registration answers with the shape the screens already read', fresh.ok === true && fresh.email === 'consent.kid@geu.ac.in', fresh);
 const kid = await api.getMe();
 ok('the version agreed to is saved on the user', kid.consentVersion === CONSENT_VERSION, kid.consentVersion);
 ok('consentAt and ageConfirmedAt are timestamps, not strings', typeof kid.consentAt === 'number' && typeof kid.ageConfirmedAt === 'number' && kid.ageConfirmedAt <= Date.now() && kid.ageConfirmedAt <= kid.consentAt, kid);
@@ -183,7 +191,7 @@ ok('their profile still opens, because that is where Unblock lives', (await api.
 ok('my own listings are untouched by blocking somebody else', (await api.getMyItems()).length === 2, (await api.getMyItems()).length);
 
 await api.blockStudent('u3');
-ok('a second block hides their team post too', !(await api.getTeams()).teams.some((t) => t.owner.name === 'Kunal'));
+ok('a second block hides their team post too', !(await api.getTeams()).teams.some((t) => t.owner.name === 'Gaurav'));
 ok('and their listing with it', !(await browse()).items.some((i) => i.owner.id === 'u3'));
 ok('the list keeps both, and counts them', (await api.getBlockedStudents()).count === 2);
 ok('blocking the same person twice changes nothing', (await api.blockStudent('u3')).already === true && (await api.getBlockedStudents()).count === 2);
@@ -216,7 +224,7 @@ ok('her listing is on the grid again', !!(await browse()).items.find((i) => i.id
 ok('the old link opens again', (await api.getItem(theirs.id)).id === theirs.id);
 ok('her tutor listing is back on the board', (await tutors()).tutors.some((t) => t.tutor.name === 'Asha'));
 ok('her request is back in my inbox', (await api.getRequests()).received.some((r) => r.other.name === 'Asha'));
-ok('the badge counts it again (Kunal is still hidden)', (await api.getPendingCount()).count === before.pending - 1, (await api.getPendingCount()).count);
+ok('the badge counts it again (Gaurav is still hidden)', (await api.getPendingCount()).count === before.pending - 1, (await api.getPendingCount()).count);
 await api.unblockStudent('u3');
 const after = {
   browse: (await browse()).total,
@@ -236,24 +244,36 @@ ok('a block never wipes the report you filed: the queue still has it', (await ap
 
 /* ----------------------------------------------------------------- deletion */
 section('Deleting my account takes my content with it');
-await as('consent.kid@geu.ac.in', 'secret123');
-const posted = await api.listItem({ title: 'Throwaway drill', category: 'Electronics', mode: 'sell', price: 120, condition: 'Good', description: 'Test row.' });
+await as('consent.kid@geu.ac.in');
+const posted = await api.listItem({ title: 'Throwaway drill', category: 'Electronics', mode: 'sell', price: 120, condition: 'Good', description: 'Test row.', pickupSpot: 'Main gate' });
 ok('the new account can post a listing', !!posted.id, posted);
 ok('which the campus can see', (await api.getItem(posted.id)).title === 'Throwaway drill');
 await as('asha@geu.ac.in');
 ok('another student can open it before the deletion', (await api.getItem(posted.id)).available === true);
-await as('consent.kid@geu.ac.in', 'secret123');
-const wrongDel = await throws(() => api.deleteAccount('wrong12'));
-ok('a wrong password does not delete the account', /password is wrong/i.test(wrongDel || ''), wrongDel);
+await as('consent.kid@geu.ac.in');
+const emptyDel = await grab(() => api.deleteAccount(''));
+ok('an empty confirmation is refused on the confirmation field, before anything is sent', emptyDel?.field === 'confirmation' && emptyDel?.message === 'Type DELETE to confirm.', emptyDel && [emptyDel.message, emptyDel.field]);
+const wrongDel = await throws(() => api.deleteAccount('delete'));
+ok('typing anything but DELETE does not delete the account', /Type DELETE to confirm/i.test(wrongDel || ''), wrongDel);
 ok('…and the listing is still there after the refusal', (await api.getItem(posted.id)).title === 'Throwaway drill');
-const gone = await api.deleteAccount('secret123');
+ok('…and you are still signed in after the refusal', (await api.getMe()).name === 'Consent Kid', await api.getMe());
+const gone = await api.deleteAccount('DELETE');
 ok('deleteAccount says it deleted', gone.ok === true && gone.deleted === true, gone);
+ok('the local login is cleared by the deletion', !getToken(), getToken());
+const logoutAfter = await grab(() => api.logout());
+ok('logging out after the deletion does not fail', !logoutAfter, logoutAfter && logoutAfter.message);
+await as('gunmay@geu.ac.in');
+const board = (await api.searchItems('')).items || [];
+ok('the deleted student has no listing left on the board', !board.some((i) => i.title === 'Throwaway drill'), board.map((i) => i.title));
+await as('ishwar@geu.ac.in');
+ok('another student can still use the app', (await api.getMe()).name === 'Ishwar', await api.getMe());
+ok('…and sees the listings that are not the deleted one', (await api.getMyItems()).every((i) => i.title !== 'Throwaway drill'), await api.getMyItems());
 ok('the listing is gone for the other student too', /no longer exists/i.test((await throws(() => as('asha@geu.ac.in').then(() => api.getItem(posted.id)))) || ''));
 await as('gunmay@geu.ac.in');
-const deletedLogin = await throws(() => api.login({ email: 'consent.kid@geu.ac.in', password: 'secret123' }));
-ok('the deleted account cannot sign in any more', /Wrong email or password/i.test(deletedLogin || ''), deletedLogin);
-const wrongPassword = await throws(() => api.login({ email: 'gunmay@geu.ac.in', password: 'nope123' }));
-ok('and the refusal is word-for-word the wrong-password one, so nothing leaks that the account existed', deletedLogin === wrongPassword, { deletedLogin, wrongPassword });
+const deletedAgain = await api.requestCode('consent.kid@geu.ac.in');
+ok('the deleted email is treated as brand new, not as its old account', deletedAgain.isNew === true, deletedAgain);
+const wrongCode = await throws(() => api.verifyCode('gunmay@geu.ac.in', '000000'));
+ok('and a wrong code for an existing student still refuses on the code field', /not right/i.test(wrongCode || ''), wrongCode);
 await api.resetDemo();
 ok('resetDemo brings the campus back for whatever suite runs next', (await as('gunmay@geu.ac.in'), (await browse()).total) === before.browse);
 

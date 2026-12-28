@@ -103,6 +103,19 @@ export function deadlineLabel(value) {
   return new Date(end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 }
 
+/**
+ * What blocking or deleting a student touches, worded for the features this build
+ * actually has on. A sentence about tutor listings is a feature mention when the
+ * tutor board is switched off, so it is not written until the switch is on.
+ */
+export function contentKinds(api) {
+  const kinds = ['listings'];
+  if (api.FEATURE_TUTORS) kinds.push('tutor listings');
+  if (api.TEAMS_ENABLED) kinds.push('teams');
+  if (kinds.length === 1) return kinds[0];
+  return `${kinds.slice(0, -1).join(', ')} and ${kinds[kinds.length - 1]}`;
+}
+
 /** How long a post has left, in words. Never invented: no deadline, no phrase. */
 export function deadlineSoon(value, now = Date.now()) {
   if (!value) return null;

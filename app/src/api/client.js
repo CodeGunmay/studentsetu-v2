@@ -66,8 +66,8 @@ export function setUnauthorizedHandler(fn) {
 const FIELD_HINTS = [
   [/full name|name too short|invalid name/i, 'name'],
   [/@geu\.ac\.in|college email|email/i, 'email'],
-  [/password/i, 'password'],
-  [/otp|verification code|verify your email/i, 'otp'],
+  [/type DELETE|confirm/i, 'confirmation'],
+  [/code|verify your email/i, 'code'],
   [/branch/i, 'branch'],
   [/year/i, 'year'],
   [/teach.*skill|skill you can teach|teaches/i, 'teaches'],
@@ -118,10 +118,10 @@ function endpoint(path) {
 
 /**
  * 401s mean two different things and must not be merged: "your saved token died"
- * (clear it, send the user back to the login screen) and "the password you just
- * typed was wrong" (say exactly that, keep the token of whoever is signed in).
+ * (clear it, send the user back to the login screen) and "that sign-in code was
+ * wrong" (say exactly that, keep the token of whoever is signed in).
  */
-const AUTH_ROUTES = /^\/api\/(login|verify|register|otp\/resend)$/;
+const AUTH_ROUTES = /^\/api\/auth\/(request-code|verify-code|complete-registration)$/;
 
 /* ------------------------------------------------------------------ call */
 

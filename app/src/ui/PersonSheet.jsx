@@ -3,6 +3,7 @@ import { Ban, Flag, ShieldCheck, Sparkles, GraduationCap, BadgeCheck } from 'luc
 import api from '../api';
 import { useAsync } from '../lib/hooks';
 import { useApp } from '../context/AppContext';
+import { contentKinds } from '../lib/format';
 import Avatar from './Avatar';
 import Button from './Button';
 import BottomSheet from './BottomSheet';
@@ -54,7 +55,7 @@ export default function PersonSheet({ open, onClose, studentId }) {
       setBlocked(true);
       setConfirming(false);
       onClose?.();
-      toast(`Blocked ${person?.name || 'them'} — their listings, teams and requests are hidden from you`, 'success');
+      toast(`Blocked ${person?.name || 'them'} — their ${contentKinds(api)} and requests are hidden from you`, 'success');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -113,8 +114,8 @@ export default function PersonSheet({ open, onClose, studentId }) {
         {confirming ? (
           <div className="pb-5 space-y-2.5">
             <p className="text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">
-              You will stop seeing <b>{person?.name}</b>’s listings, tutor listings and teams, and they cannot send
-              you requests. Nothing is deleted, and nobody is told.
+              You will stop seeing <b>{person?.name}</b>’s {contentKinds(api)}, and they cannot send you
+              requests. Nothing is deleted, and nobody is told.
             </p>
             <p className="text-[12.5px] muted">
               Change your mind in Profile → Blocked students → Unblock. Reports are separate: blocking does not file
@@ -134,9 +135,11 @@ export default function PersonSheet({ open, onClose, studentId }) {
                   <GraduationCap size={11} className="mr-1 inline" />
                   {person.branch} · {person.yearLabel}
                 </p>
+                {api.FEATURE_RATINGS && (
                 <div className="mt-1">
                   <Rating rating={person.rating} count={person.ratingCount} />
                 </div>
+              )}
               </div>
             </div>
 

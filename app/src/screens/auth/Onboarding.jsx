@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, GraduationCap, Package, Repeat } from 'lucide-react';
+import api from '../../api';
 import Button from '../../ui/Button';
 import Logo from '../../ui/Logo';
 import { useApp } from '../../context/AppContext';
@@ -26,10 +27,11 @@ const SLIDES = [
 ];
 
 export default function Onboarding() {
+  const slides = SLIDES.filter((s) => api.FEATURE_TUTORS || s.title !== 'Learn from seniors');
   const [index, setIndex] = useState(0);
   const { replaceTop } = useApp();
-  const slide = SLIDES[index];
-  const last = index === SLIDES.length - 1;
+  const slide = slides[index];
+  const last = index === slides.length - 1;
 
   const finish = () => {
     localStorage.setItem('setu.intro', '1');
@@ -38,12 +40,12 @@ export default function Onboarding() {
 
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-      <div className="flex items-center justify-between px-5 pt-4">
+      <div className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))]">
         <Logo size={20} />
         <button
           type="button"
           onClick={finish}
-          className="rounded-xl px-3 py-2 text-[13px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          className="inline-flex min-h-11 items-center rounded-xl px-3 py-2 text-[13px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
         >
           Skip
         </button>
@@ -71,7 +73,7 @@ export default function Onboarding() {
 
       <div className="px-6 pb-8">
         <div className="mb-5 flex justify-center gap-2" role="tablist" aria-label="Intro slides">
-          {SLIDES.map((s, i) => (
+          {slides.map((s, i) => (
             <button
               key={s.title}
               type="button"
@@ -79,8 +81,12 @@ export default function Onboarding() {
               aria-selected={i === index}
               aria-label={`Slide ${i + 1}: ${s.title}`}
               onClick={() => setIndex(i)}
-              className={`h-2 rounded-full transition-all ${i === index ? 'w-7 bg-brand-600' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
-            />
+              className="grid h-11 w-11 place-items-center rounded-full"
+            >
+              <span
+                className={`block h-2 rounded-full transition-all ${i === index ? 'w-7 bg-brand-600' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
+              />
+            </button>
           ))}
         </div>
         <Button full size="lg" icon={last ? undefined : ArrowRight} onClick={() => (last ? finish() : setIndex((i) => i + 1))}>

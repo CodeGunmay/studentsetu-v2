@@ -53,22 +53,24 @@ export default function Skills({ tab: initialTab = 'barter', skill: initialSkill
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
       <TopBar title="Skills" subtitle={user?.name ? `You teach ${user.teaches.join(', ') || 'nothing yet'}` : ''} />
-      <div className="screen-pad pt-2">
-        <Segmented
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'barter', label: 'Barter', icon: Repeat },
-            { value: 'paid', label: 'Paid', icon: Wallet },
-          ]}
-        />
-      </div>
+      {api.FEATURE_TUTORS && (
+        <div className="screen-pad pt-2">
+          <Segmented
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'barter', label: 'Barter', icon: Repeat },
+              { value: 'paid', label: 'Paid', icon: Wallet },
+            ]}
+          />
+        </div>
+      )}
       <div className="relative min-h-0 flex-1">
         <PullRefresh onRefresh={async () => setNonce((n) => n + 1)}>
-          {tab === 'barter' ? (
-            <Barter initialSkill={initialSkill} onGoPaid={goPaid} nonce={nonce} />
-          ) : (
+          {tab === 'paid' && api.FEATURE_TUTORS ? (
             <Paid initialSide={paidSide} initialSubject={paidSubject} nonce={nonce} />
+          ) : (
+            <Barter initialSkill={initialSkill} onGoPaid={goPaid} nonce={nonce} />
           )}
         </PullRefresh>
       </div>
@@ -88,7 +90,10 @@ function Barter({ initialSkill, onGoPaid, nonce }) {
   const state = useAsync(() => (skill.trim() ? api.findBarter(skill.trim()) : Promise.resolve(null)), [skill, version, nonce]);
   // an open circle for this skill, if I already started one — read back from the
   // server rather than remembered from the click that created it
-  const circles = useAsync(() => api.getMyCircles(), [version, nonce]);
+  const circles = useAsync(
+    () => (api.FEATURE_CIRCLES ? api.getMyCircles() : Promise.resolve({ circles: [], waitingForMe: 0 })),
+    [version, nonce]
+  );
   const openCircle = (circles.data?.circles || []).find(
     (c) => (c.skill || '').trim().toLowerCase() === String(skill).trim().toLowerCase() && c.status !== 'cancelled'
   );
@@ -156,7 +161,7 @@ function Barter({ initialSkill, onGoPaid, nonce }) {
               key={s}
               type="button"
               onClick={() => pick(s)}
-              className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-[12.5px] font-bold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex min-h-11 items-center rounded-lg bg-slate-100 px-3 py-2 text-[12.5px] font-bold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"
             >
               {s}
             </button>
@@ -164,7 +169,7 @@ function Barter({ initialSkill, onGoPaid, nonce }) {
           <button
             type="button"
             onClick={() => setEditor(true)}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12.5px] font-bold text-brand-600 hover:bg-brand-50 dark:text-brand-300"
+            className="ml-auto inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-[12.5px] font-bold text-brand-600 hover:bg-brand-50 dark:text-brand-300"
           >
             Edit mine
           </button>
@@ -180,7 +185,8 @@ function Barter({ initialSkill, onGoPaid, nonce }) {
             </span>
             <h3 className="mt-3.5 text-[16px] font-extrabold tracking-tight text-slate-900 dark:text-white">Swap skills, pay nothing</h3>
             <p className="mx-auto mt-1.5 max-w-[280px] text-[13px] leading-relaxed muted">
-              You teach {user?.teaches?.join(' + ') || 'a skill'}, they teach you back. If nobody wants a straight swap, we look for a circle.
+              You teach {user?.teaches?.join(' + ') || 'a skill'}, they teach you back.
+              {api.FEATURE_CIRCLES ? ' If nobody wants a straight swap, we look for a circle.' : ''}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2 text-left">
               {SUGGESTED_SKILLS.slice(0, 4).map((s) => (
@@ -188,7 +194,7 @@ function Barter({ initialSkill, onGoPaid, nonce }) {
                   key={s}
                   type="button"
                   onClick={() => pick(s)}
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 text-[13px] font-bold text-slate-700 transition hover:border-brand-400 hover:bg-brand-50/50 active:scale-[.98] dark:border-slate-700 dark:text-slate-200"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-3 py-2.5 text-[13px] font-bold text-slate-700 transition hover:border-brand-400 hover:bg-brand-50/50 active:scale-[.98] dark:border-slate-700 dark:text-slate-200"
                 >
                   Learn {s}
                 </button>
@@ -263,7 +269,7 @@ function BarterResults({
 }) {
   const busy = pending; // the shared in-flight guard: one action at a time
   const swaps = data?.swaps || [];
-  const circle = data?.circle || null;
+  const circle = api.FEATURE_CIRCLES ? data?.circle || null : null;
   const oneWay = data?.oneWay || [];
   // show the skill the way its teacher wrote it, never "Dbms"
   const display = (data?.skillLabel || skill).trim() || skill;
@@ -279,10 +285,10 @@ function BarterResults({
       <EmptyState
         title={`Nobody on campus teaches ${display} yet`}
         message={`One-way teachers are useless without a swap — so ${user?.name || 'we'} looked for people who want what you teach and found nothing.`}
-        actionLabel="Try paid tutors"
-        onAction={() => onGoPaid(skill)}
-        secondaryLabel="Add more skills"
-        onSecondary={onAddSkills}
+        actionLabel={api.FEATURE_TUTORS ? 'Try paid tutors' : 'Add more skills'}
+        onAction={api.FEATURE_TUTORS ? () => onGoPaid(skill) : onAddSkills}
+        secondaryLabel={api.FEATURE_TUTORS ? 'Add more skills' : null}
+        onSecondary={api.FEATURE_TUTORS ? onAddSkills : undefined}
       />
     );
   }
@@ -410,13 +416,15 @@ function BarterResults({
           <div className="card p-4">
             <p className="flex items-start gap-2 text-[13px] leading-relaxed text-slate-700 dark:text-slate-200">
               <Lightbulb size={16} className="mt-0.5 shrink-0 text-accent-500" />
-              {oneWay.length} student{oneWay.length > 1 ? 's teach' : ' teaches'} {display}, but none of them want what you teach right now. Pay a
-              session, or teach more and the swap engine will re-run.
+              {oneWay.length} student{oneWay.length > 1 ? 's teach' : ' teaches'} {display}, but none of them want what you teach right now.{' '}
+              {api.FEATURE_TUTORS ? 'Pay a session, or' : 'Or'} teach more and the swap engine will re-run.
             </p>
             <div className="mt-3 flex gap-2">
-              <Button full variant="accent" icon={CircleDollarSign} onClick={() => onGoPaid(skill)}>
-                Try Paid
-              </Button>
+              {api.FEATURE_TUTORS && (
+                <Button full variant="accent" icon={CircleDollarSign} onClick={() => onGoPaid(skill)}>
+                  Try Paid
+                </Button>
+              )}
               <Button full variant="soft" onClick={onAddSkills}>
                 Add more skills
               </Button>
@@ -602,7 +610,7 @@ function Learn({ initialSubject, nonce }) {
                       <button
                         type="button"
                         onClick={() => setPersonId(t.tutor.id)}
-                        className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-bold text-slate-500 transition hover:bg-slate-100 active:scale-95 dark:text-slate-400 dark:hover:bg-slate-800"
+                        className="flex min-h-11 items-center gap-1 rounded-lg px-3 text-[11.5px] font-bold text-slate-500 transition hover:bg-slate-100 active:scale-95 dark:text-slate-400 dark:hover:bg-slate-800"
                       >
                         <UserRound size={11} /> Tutor profile
                       </button>
@@ -610,7 +618,7 @@ function Learn({ initialSubject, nonce }) {
                     <button
                       type="button"
                       onClick={() => setReportFor(t)}
-                      className="ml-auto flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-bold text-rose-600 transition hover:bg-rose-50 active:scale-95 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                      className="ml-auto flex min-h-11 items-center gap-1 rounded-lg px-3 text-[11.5px] font-bold text-rose-600 transition hover:bg-rose-50 active:scale-95 dark:text-rose-400 dark:hover:bg-rose-500/10"
                     >
                       <Flag size={11} /> Report listing
                     </button>

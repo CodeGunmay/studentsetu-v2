@@ -284,9 +284,9 @@ export function rateStars(ratings) {
   return { rating: Math.round(avg * 10) / 10, ratingCount: list.length };
 }
 
-/** 30 seconds between two OTP requests — enforced server-side too. */
-export const OTP_COOLDOWN_MS = 30 * 1000;
-export const OTP_LENGTH = 6;
+/** 60 seconds between two code requests — enforced server-side too. */
+export const CODE_COOLDOWN_MS = 60 * 1000;
+export const CODE_LENGTH = 6;
 
 /* ------------------------------------------------------------------ team up
  * The Team Up rules the C++ server is being asked to implement. They live here,

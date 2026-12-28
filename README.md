@@ -8,13 +8,19 @@ The aim is to launch an Android app, beginning with one campus.
 
 ## Current state
 
-The React app is a working prototype with demo data. Its screens cover:
+The React app is a working prototype with demo data, built mobile-first for a later
+Android and iOS release. The first launch covers:
 
-- Items offered for free, barter or sale, with a first-come waitlist.
-- Skill swaps, direct matches and exchange circles.
-- Peer tutors with price sorting.
-- Team Up for hackathons, Project teams and study groups.
-- Account deletion, consent screens, and report/block flows in the demo.
+- Items offered for free, barter or sale, with a first-come waitlist, up to 3 photos,
+  a pickup spot and sharing to WhatsApp.
+- Direct skill swaps.
+- Sign-in with a 6-digit code emailed to a @geu.ac.in address (no passwords).
+- An optional WhatsApp number, shown only after a request is accepted.
+- Account deletion, consent screens, report/block, Help and safety guides.
+
+Exchange circles, peer tutors, Team Up and ratings are built but switched off for the
+first launch. Each has a build-time switch (`VITE_FEATURE_CIRCLES`, `VITE_FEATURE_TUTORS`,
+`VITE_FEATURE_TEAMUP`, `VITE_FEATURE_RATINGS`); see `app/README.md`.
 
 Production backend integration and release work remain on the roadmap. Passing mock tests
 does not mean these features are ready for real student data.

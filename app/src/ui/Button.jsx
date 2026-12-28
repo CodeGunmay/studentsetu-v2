@@ -13,9 +13,9 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: 'h-9 px-3 text-[13px] rounded-xl gap-1.5',
-  md: 'h-11 px-4 text-[14px] rounded-2xl gap-2',
-  lg: 'h-[52px] px-5 text-[15px] rounded-2xl gap-2',
+  sm: 'min-h-11 px-3 text-[13px] rounded-xl gap-1.5',
+  md: 'min-h-11 px-4 text-[14px] rounded-2xl gap-2',
+  lg: 'min-h-[52px] px-5 text-[15px] rounded-2xl gap-2',
 };
 
 export default function Button({
@@ -52,7 +52,7 @@ export function IconButton({ icon: Icon, label, size = 18, variant = 'soft', cla
       type="button"
       aria-label={label}
       title={label}
-      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition active:scale-95 ${
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition active:scale-95 ${
         variant === 'soft'
           ? 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
           : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'

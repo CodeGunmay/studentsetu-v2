@@ -5,6 +5,7 @@ import {
   CheckCheck,
   Gift,
   Handshake,
+  MessageCircle,
   Package,
   PackageOpen,
   SearchX,
@@ -104,7 +105,7 @@ export default function Items({ query = '', tab: initialTab = 'browse' }) {
                       type="button"
                       onClick={() => setMode(m.value)}
                       aria-pressed={active}
-                      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition active:scale-95 ${
+                      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition active:scale-95 ${
                         active
                           ? style
                             ? `${style.chip} ring-2`
@@ -165,7 +166,7 @@ export default function Items({ query = '', tab: initialTab = 'browse' }) {
                         <button
                           type="button"
                           onClick={clearFilters}
-                          className="h-8 rounded-full px-2.5 text-[12.5px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                          className="inline-flex min-h-11 items-center rounded-full px-3 text-[12.5px] font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                         >
                           Clear
                         </button>
@@ -174,7 +175,7 @@ export default function Items({ query = '', tab: initialTab = 'browse' }) {
                         type="button"
                         onClick={() => setSortSheet(true)}
                         aria-label="Sort listings"
-                        className="inline-flex h-8 items-center gap-1 rounded-full bg-slate-100 px-2.5 text-[12.5px] font-bold text-slate-700 ring-1 ring-slate-200 transition active:scale-95 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-full bg-slate-100 px-3 text-[12.5px] font-bold text-slate-700 ring-1 ring-slate-200 transition active:scale-95 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
                       >
                         <ArrowUpDown size={12} /> {sortChip}
                       </button>
@@ -278,7 +279,7 @@ function CategoryChip({ label, active, onClick, category }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold transition active:scale-95 ${
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold transition active:scale-95 ${
         active
           ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
           : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
@@ -430,7 +431,7 @@ function MyItemList({ state, onOpen, onList, toast }) {
                   type="button"
                   onClick={() => setRemove(item)}
                   aria-label={`Remove ${item.title}`}
-                  className="ml-auto grid h-9 w-9 place-items-center rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
+                  className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -520,11 +521,21 @@ function MyItemList({ state, onOpen, onList, toast }) {
                       const ok = await copyText(result.to.email);
                       toast(ok ? 'Email copied' : 'Could not copy', ok ? 'success' : 'error');
                     }}
-                    className="shrink-0 rounded-lg bg-white px-2 py-1 text-[11.5px] font-bold text-brand-600 dark:bg-slate-900 dark:text-brand-300"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-white px-3 py-2 text-[11.5px] font-bold text-brand-600 dark:bg-slate-900 dark:text-brand-300"
                   >
                     Copy
                   </button>
                 </div>
+              )}
+              {result.to?.whatsapp && (
+                <a
+                  href={`https://wa.me/91${String(result.to.whatsapp).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hi ${result.to.name || 'there'}! Connecting from StudentSetu about "${result.itemTitle}".`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#25d366] px-3 text-[12.5px] font-extrabold text-white active:scale-95"
+                >
+                  <MessageCircle size={14} /> Chat on WhatsApp
+                </a>
               )}
               {result.remaining > 0 && (
                 <p className="mt-2.5 text-[12px] font-semibold text-amber-600 dark:text-amber-400">

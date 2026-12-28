@@ -6,23 +6,14 @@ import Button from '../../ui/Button';
 import { Field } from '../../ui/Inputs';
 import { TopBar } from '../../ui/Chrome';
 
-/**
- * Confirm the college email with the 6-digit code.
- *
- * Reached from Register (straight after signing up) and from Login when the
- * server says the account is not verified yet. The dev code is only ever shown
- * when hints are explicitly enabled (mock dev server or VITE_DEMO_HINTS=true) —
- * `api` already strips it from the payload otherwise, so this screen has nothing
- * to hide and nothing to log.
- */
-export default function Verify({ email = '', devOtp = '' } = {}) {
-  const { pop, push, signIn, toast } = useApp();
-  const [code, setCode] = useState(DEMO_HINTS && devOtp ? String(devOtp) : '');
-  const [mail, setMail] = useState(email);
+export default function Verify({ email = '', isNew = false, devCode = '' } = {}) {
+  const { goBack, replaceTop, signIn, toast } = useApp();
+  const mail = email.trim().toLowerCase();
+  const [code, setCode] = useState(DEMO_HINTS && devCode ? String(devCode) : '');
   const [error, setError] = useState('');
   const [field, setField] = useState('');
   const [busy, setBusy] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, setCooldown] = useState(60);
   const input = useRef(null);
 
   useEffect(() => {
@@ -41,9 +32,14 @@ export default function Verify({ email = '', devOtp = '' } = {}) {
     setField('');
     setBusy(true);
     try {
-      const result = await api.verifyOtp({ email: mail, otp: code });
+      const result = await api.verifyCode(mail, code);
+      if (result.isNew || result.newUser) {
+        replaceTop('register', { email: mail });
+        toast('Email verified — finish your profile', 'success');
+        return;
+      }
       await signIn(result);
-      toast('Email confirmed — welcome to StudentSetu', 'success');
+      toast(`Welcome back, ${result.user?.name || 'to StudentSetu'}`, 'success');
     } catch (err) {
       setError(err.message);
       setField(err.field || '');
@@ -52,11 +48,14 @@ export default function Verify({ email = '', devOtp = '' } = {}) {
   };
 
   const resend = async () => {
+    if (cooldown > 0 || busy) return;
     setError('');
+    setField('');
     try {
-      await api.resendOtp(mail);
-      setCooldown(30);
-      toast('A fresh code is on its way', 'success');
+      const result = await api.requestCode(mail);
+      setCooldown(60);
+      if (result.devCode) setCode(String(result.devCode));
+      toast(result.message || 'A fresh code is on its way', 'success');
     } catch (err) {
       setError(err.message);
       setField(err.field || '');
@@ -65,10 +64,10 @@ export default function Verify({ email = '', devOtp = '' } = {}) {
 
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-      <TopBar title="Confirm your email" subtitle="One code, then your profile is live" onBack={pop} right={<span />} />
+      <TopBar title="Confirm your email" subtitle={isNew ? 'One code, then your profile details' : "One code, then you're in"} onBack={goBack} right={<span />} />
 
       <div className="no-bar flex-1 overflow-y-auto px-4 pb-8 pt-3">
-        {error && (
+        {error && field !== 'code' && (
           <div
             role="alert"
             className="mb-4 rounded-2xl bg-rose-50 px-4 py-3 text-[13px] font-semibold text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25"
@@ -85,32 +84,19 @@ export default function Verify({ email = '', devOtp = '' } = {}) {
             We sent a code to {mail || 'your college email'}
           </h2>
           <p className="mt-1 text-[13px] leading-relaxed muted">
-            It is valid once. Until it is confirmed, your profile stays hidden from the rest of campus.
+            It is valid once. {isNew ? 'Once confirmed, we will ask for your name, branch and year.' : "Once confirmed, you're signed in."}
           </p>
         </div>
 
         <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
-          <Field label="College email" htmlFor="verify-email" error={field === 'email' ? error : ''}>
-            <input
-              id="verify-email"
-              type="email"
-              inputMode="email"
-              autoComplete="username"
-              value={mail}
-              onChange={(e) => setMail(e.target.value)}
-              placeholder="you@geu.ac.in"
-              className={`field ${field === 'email' ? 'field-error' : ''}`}
-            />
-          </Field>
-
           <Field
             label="6-digit code"
-            htmlFor="verify-otp"
-            error={field === 'otp' ? error : ''}
-            hint={DEMO_HINTS && devOtp ? `Dev/demo code: ${devOtp}` : undefined}
+            htmlFor="verify-code"
+            error={field === 'code' ? error : ''}
+            hint={DEMO_HINTS && devCode ? `Demo code: ${devCode}` : undefined}
           >
             <input
-              id="verify-otp"
+              id="verify-code"
               ref={input}
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -118,8 +104,8 @@ export default function Verify({ email = '', devOtp = '' } = {}) {
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ''))}
               placeholder="••••••"
-              aria-invalid={field === 'otp'}
-              className={`field font-mono text-[18px] tracking-[0.4em] ${field === 'otp' ? 'field-error' : ''}`}
+              aria-invalid={field === 'code'}
+              className={`field font-mono text-[18px] tracking-[0.4em] ${field === 'code' ? 'field-error' : ''}`}
             />
           </Field>
 
@@ -132,11 +118,12 @@ export default function Verify({ email = '', devOtp = '' } = {}) {
               type="button"
               onClick={resend}
               disabled={cooldown > 0}
-              className="inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-[12.5px] font-bold text-brand-600 transition active:scale-95 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-brand-300 dark:hover:bg-brand-500/10"
+              aria-label="Resend code"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-bold text-brand-600 transition active:scale-95 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-brand-300 dark:hover:bg-brand-500/10"
             >
-              <Smartphone size={13} /> {cooldown > 0 ? `Send a new code in ${cooldown}s` : 'Send a new code'}
+              <Smartphone size={13} /> {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
             </button>
-            <span className="text-[11.5px] muted">Not {mail || 'your'} inbox? Check spam, then resend.</span>
+            <span className="text-[11.5px] muted">Not in your inbox? Check spam, then resend.</span>
           </div>
         </form>
 
@@ -144,14 +131,14 @@ export default function Verify({ email = '', devOtp = '' } = {}) {
           <span className="mb-1 flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
             <ShieldCheck size={14} className="text-emerald-500" /> Why the code
           </span>
-          A verified <span className="font-bold">@geu.ac.in</span> address is what keeps this campus-only. The code is the only proof we ask for,
-          and we never keep it after you confirm.
+          A verified @geu.ac.in address is what keeps this campus-only. The code is the only proof we ask for, and we never keep it after
+          you confirm.
         </div>
 
         <p className="mt-6 text-center text-[13px] muted">
           Wrong address?{' '}
-          <button type="button" onClick={() => push('register')} className="font-bold text-brand-600 underline-offset-2 hover:underline dark:text-brand-300">
-            Start the sign-up again
+          <button type="button" onClick={goBack} className="inline-flex min-h-11 items-center px-1 font-bold text-brand-600 underline-offset-2 hover:underline dark:text-brand-300">
+            Change email
           </button>
         </p>
       </div>

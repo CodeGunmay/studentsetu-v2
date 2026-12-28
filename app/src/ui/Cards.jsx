@@ -69,11 +69,15 @@ export function ItemCard({ item, onClick, className = '', dense = false }) {
     >
       <div className="flex gap-3 p-3">
         <div
-          className={`relative grid h-[76px] w-[76px] shrink-0 place-items-center rounded-xl bg-gradient-to-br ${art.gradient} dark:from-slate-800 dark:to-slate-800/40`}
+          className={`relative grid h-[76px] w-[76px] shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br ${art.gradient} dark:from-slate-800 dark:to-slate-800/40`}
         >
-          <span className="text-slate-700 dark:text-slate-300">
-            <CategoryIcon category={item.category} size={26} />
-          </span>
+          {item.photos?.[0] ? (
+            <img src={item.photos[0]} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <span className="text-slate-700 dark:text-slate-300">
+              <CategoryIcon category={item.category} size={26} />
+            </span>
+          )}
           {item.available === false && (
             <span className="absolute inset-0 grid place-items-center rounded-xl bg-slate-900/55 text-[10px] font-extrabold uppercase tracking-wide text-white">
               Taken
@@ -116,10 +120,14 @@ export function MiniItemCard({ item, onClick }) {
       onClick={onClick}
       className="card w-[164px] shrink-0 snap-start-item overflow-hidden text-left transition active:scale-[.98]"
     >
-      <div className={`relative grid h-[92px] place-items-center bg-gradient-to-br ${art.gradient} dark:from-slate-800 dark:to-slate-800/30`}>
-        <span className="text-slate-700 dark:text-slate-200">
-          <CategoryIcon category={item.category} size={30} />
-        </span>
+      <div className={`relative grid h-[92px] place-items-center overflow-hidden bg-gradient-to-br ${art.gradient} dark:from-slate-800 dark:to-slate-800/30`}>
+        {item.photos?.[0] ? (
+          <img src={item.photos[0]} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <span className="text-slate-700 dark:text-slate-200">
+            <CategoryIcon category={item.category} size={30} />
+          </span>
+        )}
         <span className="absolute left-2 top-2">
           <ModeTag mode={item.mode} size="xs" />
         </span>
