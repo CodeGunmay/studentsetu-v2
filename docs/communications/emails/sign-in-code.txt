@@ -1,0 +1,10 @@
+Your sign-in code is [code].
+
+Enter this 6-digit code in StudentSetu. It expires in [10] minutes.
+
+Never share this code. StudentSetu support will never ask you for it.
+
+If this wasn’t you, ignore this email.
+
+Built by students, not an official Graphic Era app
+Support: [support email]

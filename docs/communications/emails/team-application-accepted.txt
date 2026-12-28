@@ -1,0 +1,8 @@
+Your application to [team title] was accepted.
+
+Open the team in StudentSetu to see its members and their contact details.
+
+Introduce yourself and agree on roles, availability, and the next step.
+
+Built by students, not an official Graphic Era app
+Support: [support email]

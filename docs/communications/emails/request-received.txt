@@ -1,0 +1,8 @@
+Someone sent a request for [listing or skill].
+
+Open StudentSetu to read the request and decide whether to accept it.
+
+Your contact details stay hidden until you accept.
+
+Built by students, not an official Graphic Era app
+Support: [support email]
