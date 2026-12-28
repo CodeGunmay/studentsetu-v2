@@ -3,8 +3,8 @@
 StudentSetu is an independent campus app for Graphic Era students, founded and run by
 Gunmay Parganiha as its solo founder. Built by students, not an official Graphic Era app.
 
-Students can pass on items, swap skills, find peer tutors, and form academic teams.
-The aim is to launch an Android app, beginning with one campus.
+Students can pass on items and swap skills; peer tutoring and academic teams follow after launch.
+The aim is to launch Android and iOS apps, beginning with one campus.
 
 ## Current state
 
@@ -27,7 +27,7 @@ does not mean these features are ready for real student data.
 
 ## Architecture
 
-- App: React, Vite and Tailwind; Android packaging with Capacitor is planned.
+- App: React, Vite and Tailwind; Android and iOS packaging with Capacitor is planned.
 - Language: gradual adoption of TypeScript.
 - Planned backend: Supabase Auth, Postgres, Storage and Edge Functions in the Mumbai region.
 - Security: row-level security on every production table; no service-role key in the app.
