@@ -12,6 +12,7 @@ import {
   Inbox,
   Lock,
   Mail,
+  MessageCircle,
   Repeat,
   Send,
   Star,
@@ -58,10 +59,17 @@ export default function Activity() {
   const { run, pending } = useExclusive();
 
   const state = useAsync(() => api.getRequests(), [version]);
-  const circles = useAsync(() => api.getMyCircles(), [version]);
+  const circles = useAsync(
+    () => (api.FEATURE_CIRCLES ? api.getMyCircles() : Promise.resolve({ circles: [], waitingForMe: 0 })),
+    [version]
+  );
 
-  const received = state.data?.received || [];
-  const sent = state.data?.sent || [];
+  const visible = (rows) =>
+    (rows || []).filter(
+      (r) => (r.type !== 'team' || api.TEAMS_ENABLED) && (r.type !== 'paid' || api.FEATURE_TUTORS)
+    );
+  const received = visible(state.data?.received);
+  const sent = visible(state.data?.sent);
   const pendingCount = received.filter((r) => r.status === 'pending').length;
   const list = tab === 'received' ? received : sent;
   const myCircles = circles.data?.circles || [];
@@ -163,7 +171,9 @@ export default function Activity() {
           options={[
             { value: 'received', label: 'Received', icon: Inbox, badge: pendingCount || undefined },
             { value: 'sent', label: 'Sent', icon: Send },
-            { value: 'circles', label: 'Circles', icon: Users, badge: waitingForMe || undefined },
+            ...(api.FEATURE_CIRCLES
+              ? [{ value: 'circles', label: 'Circles', icon: Users, badge: waitingForMe || undefined }]
+              : []),
           ]}
         />
       </div>
@@ -225,8 +235,8 @@ export default function Activity() {
                     title={tab === 'received' ? 'Nothing new in your inbox' : 'You have not asked anyone for anything'}
                     message={
                       tab === 'received'
-                        ? 'When a classmate wants your notes, your item or your teaching, it lands here.'
-                        : 'Send a swap request or book a session and it will show up here with its status.'
+                        ? `When a classmate wants your notes or your item${api.FEATURE_TUTORS ? ' or your teaching' : ''}, it lands here.`
+                        : `Send a swap request${api.FEATURE_TUTORS ? ' or book a session' : ''} and it will show up here with its status.`
                     }
                     actionLabel={tab === 'received' ? 'Browse items' : 'Find a skill swap'}
                     onAction={() => (tab === 'received' ? goTab('items') : goTab('skills'))}
@@ -283,6 +293,11 @@ function RequestCard({ request, pending, onAccept, onDecline, onCancel, onRate, 
   const { push } = useApp();
   const Icon = TYPE_ICON[request.type] || Handshake;
   const pendingRow = request.status === 'pending';
+  const waNumber = request.otherContact?.whatsapp ? String(request.otherContact.whatsapp).replace(/\D/g, '').slice(-10) : '';
+  const waAbout = request.item?.title || request.skill || request.title;
+  const waUrl = waNumber
+    ? `https://wa.me/91${waNumber}?text=${encodeURIComponent(`Hi ${request.otherContact.name || 'there'}! Connecting from StudentSetu about "${waAbout}".`)}`
+    : '';
   const busy = (action) => pending === `${request.id}${action}`;
   const locked = Boolean(pending);
 
@@ -404,24 +419,34 @@ function RequestCard({ request, pending, onAccept, onDecline, onCancel, onRate, 
                 const ok = await copyText(request.otherContact.email);
                 toast(ok ? 'Email copied to clipboard' : 'Could not copy', ok ? 'success' : 'error');
               }}
-              className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1.5 text-[11.5px] font-extrabold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-slate-100 px-3 text-[11.5px] font-extrabold text-slate-700 active:scale-95 dark:bg-slate-800 dark:text-slate-200"
             >
               <Copy size={12} /> Copy
             </button>
             <a
               href={`mailto:${request.otherContact.email}?subject=${encodeURIComponent('StudentSetu — ' + request.title)}`}
-              className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2 py-1.5 text-[11.5px] font-extrabold text-white active:scale-95"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-brand-600 px-3 text-[11.5px] font-extrabold text-white active:scale-95"
             >
               Email <ArrowRight size={12} />
             </a>
           </div>
-          {request.canRate && (
+          {waUrl && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#25d366] px-3 text-[12.5px] font-extrabold text-white active:scale-95"
+            >
+              <MessageCircle size={14} /> Chat on WhatsApp
+            </a>
+          )}
+          {api.FEATURE_RATINGS && request.canRate && (
             <Button size="sm" variant="soft" className="mt-2 w-full" icon={Star} disabled={locked} onClick={onRate}>
               Rate this exchange
             </Button>
           )}
         </div>
-      ) : request.canRate ? (
+      ) : api.FEATURE_RATINGS && request.canRate ? (
         <div className="flex items-center gap-2 border-t hairline p-3">
           <p className="min-w-0 flex-1 text-[11.5px] font-semibold muted">Both of you agreed — worth a rating?</p>
           <Button size="sm" variant="soft" icon={Star} disabled={locked} onClick={onRate}>

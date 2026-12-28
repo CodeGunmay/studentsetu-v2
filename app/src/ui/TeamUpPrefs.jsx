@@ -81,7 +81,7 @@ export default function TeamUpPrefs() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleKind(kind.value)}
-                    className={`h-9 rounded-full px-3 text-[13px] font-bold transition active:scale-95 ${
+                    className={`min-h-11 rounded-full px-3 text-[13px] font-bold transition active:scale-95 ${
                       active
                         ? 'bg-brand-600 text-white shadow-lift'
                         : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
@@ -123,7 +123,7 @@ export default function TeamUpPrefs() {
               type="button"
               onClick={save}
               disabled={busy || !dirty}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[13.5px] font-bold text-white transition active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[13.5px] font-bold text-white transition active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
             >
               {busy ? 'Saving…' : dirty ? 'Save' : 'Saved'}
             </button>

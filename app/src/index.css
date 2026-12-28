@@ -90,21 +90,12 @@
   }
 }
 
-/* Phone shell ------------------------------------------------------------ */
-.app-root {
+/* App shell: fills the phone screen; App.jsx centres it at max-width 480px on
+   wider screens. dvh so a collapsing URL bar or an on-screen keyboard shrinks
+   the layout instead of covering the form at the bottom. */
+.app-shell {
+  height: 100vh;
   height: 100dvh;
-}
-@media (min-width: 780px) and (min-height: 780px) {
-  .app-root {
-    height: 100vh;
-  }
-}
-
-.phone-screen {
-  scrollbar-width: none;
-}
-.phone-screen::-webkit-scrollbar {
-  display: none;
 }
 
 /* Range inputs (price slider) -------------------------------------------- */

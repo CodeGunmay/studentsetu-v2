@@ -9,7 +9,7 @@
  */
 
 /** Bumped whenever the consent wording changes; stored on the user as consentVersion. */
-export const CONSENT_VERSION = '2026-11-v1';
+export const CONSENT_VERSION = '2026-12-v2';
 
 export const CONSENT_FIELDS = ['ageConfirmedAt', 'consentAt', 'consentVersion'];
 
@@ -22,16 +22,17 @@ export const CONSENT_TICKS = [
 /** What the panel tells a student before they tick anything. Short, and true of the mock. */
 export const COLLECTED = [
   'Your name and college email',
+  'Your WhatsApp number, if you add one',
   'Your branch and year',
   'The skills you teach and want to learn',
   'When you are free',
-  'Your listings, tutor listings and requests',
+  'Your listings (with any photos and the pickup spot), tutor listings and requests',
   'Your semester, section and Team Up choices, if you add them',
 ];
 
 export const ALSO_TRUE = [
   'Contact details are shared only after a request is accepted, a circle is agreed, or you join the same team',
-  'You can delete your account any time',
+  'You can delete your account any time — your WhatsApp number and listing photos are deleted with it',
 ];
 
 /**

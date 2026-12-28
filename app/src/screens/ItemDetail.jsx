@@ -11,11 +11,12 @@ import {
   Lock,
   MapPin,
   Repeat,
+  Share2,
   ShoppingBag,
   Tag,
   UserRound,
 } from 'lucide-react';
-import api from '../api';
+import api, { SHARE_BASE_URL } from '../api';
 import { useApp } from '../context/AppContext';
 import { useAsync } from '../lib/hooks';
 import { CATEGORY_ART, MODE_STYLE, rupees, timeAgo } from '../lib/format';
@@ -32,7 +33,7 @@ import { ErrorState, Skeleton } from '../ui/States';
 
 /** One listing, one clear action depending on the mode. */
 export default function ItemDetail({ id }) {
-  const { pop, push, goTab, version, toast } = useApp();
+  const { goBack, push, goTab, version, toast } = useApp();
   const [offerSheet, setOfferSheet] = useState(false);
   const [picked, setPicked] = useState(null);
   const [busy, setBusy] = useState('');
@@ -91,10 +92,24 @@ export default function ItemDetail({ id }) {
     }
   };
 
+  const shareItem = async () => {
+    if (!item) return;
+    const url = SHARE_BASE_URL.endsWith('/') ? `${SHARE_BASE_URL}${item.id}` : `${SHARE_BASE_URL}/${item.id}`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({ title: item.title, text: item.title, url });
+      } catch {
+        // the student closed the share sheet — nothing to do
+      }
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${item.title} ${url}`)}`, '_blank');
+  };
+
   if (state.loading) {
     return (
       <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-        <TopBar title="Item" onBack={pop} right={<span />} />
+        <TopBar title="Item" onBack={goBack} right={<span />} />
         <div className="space-y-3 p-4">
           <Skeleton className="h-52 w-full rounded-2xl" />
           <Skeleton className="h-6 w-2/3" />
@@ -107,7 +122,7 @@ export default function ItemDetail({ id }) {
   if (state.error || !item) {
     return (
       <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-        <TopBar title="Item" onBack={pop} right={<span />} />
+        <TopBar title="Item" onBack={goBack} right={<span />} />
         <div className="p-4">
           <ErrorState message={state.error?.message || 'This listing is gone.'} onRetry={state.reload} />
         </div>
@@ -119,16 +134,28 @@ export default function ItemDetail({ id }) {
 
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-      <TopBar title={item.available === false ? 'Taken' : item.modeLabel} subtitle={item.category} onBack={pop} right={<span />} />
+      <TopBar title={item.available === false ? 'Taken' : item.modeLabel} subtitle={item.category} onBack={goBack} right={<span />} />
 
       <div className="no-bar flex-1 overflow-y-auto pb-40">
-        {/* art */}
+        {/* photos, or the category placeholder when there are none */}
         <div className="px-4">
-          <div className={`relative grid h-52 place-items-center overflow-hidden rounded-[26px] bg-gradient-to-br ${art.gradient} dark:from-slate-800 dark:to-slate-900`}>
-            <div className="absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(circle at 78% 12%, rgba(255,255,255,.9), transparent 42%)' }} />
-            <span className="relative text-slate-800 dark:text-slate-200">
-              <CategoryIcon category={item.category} size={62} className="opacity-90" />
-            </span>
+          <div className={`relative overflow-hidden rounded-[26px] bg-gradient-to-br ${art.gradient} dark:from-slate-800 dark:to-slate-900`}>
+            {item.photos?.length ? (
+              <div className="no-bar flex h-52 snap-x snap-mandatory overflow-x-auto" aria-label="Listing photos">
+                {item.photos.map((src, i) => (
+                  <div key={i} className="h-full w-full shrink-0 snap-center">
+                    <img src={src} alt={`${item.title} — photo ${i + 1}`} className="h-full w-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="relative grid h-52 place-items-center">
+                <div className="absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(circle at 78% 12%, rgba(255,255,255,.9), transparent 42%)' }} />
+                <span className="relative text-slate-800 dark:text-slate-200">
+                  <CategoryIcon category={item.category} size={62} className="opacity-90" />
+                </span>
+              </div>
+            )}
             <span className="absolute left-3 top-3">
               <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide ring-1 backdrop-blur ${modeStyle.chip}`}>
                 {item.mode === 'free' ? <Gift size={11} /> : item.mode === 'barter' ? <Repeat size={11} /> : <Tag size={11} />}
@@ -146,6 +173,13 @@ export default function ItemDetail({ id }) {
                 {timeAgo(item.createdAt)}
               </span>
             ) : null}
+            {item.photos?.length > 1 && (
+              <span className="absolute bottom-3 left-3 flex gap-1" aria-hidden="true">
+                {item.photos.map((_, i) => (
+                  <span key={i} className="h-1.5 w-1.5 rounded-full bg-white/85 ring-1 ring-slate-900/20" />
+                ))}
+              </span>
+            )}
           </div>
         </div>
 
@@ -173,6 +207,13 @@ export default function ItemDetail({ id }) {
               {item.description || 'The owner did not add a description.'}
             </p>
           )}
+          <button
+            type="button"
+            onClick={shareItem}
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-3.5 text-[12.5px] font-bold text-slate-700 shadow-card ring-1 ring-slate-900/5 transition active:scale-95 dark:bg-slate-900 dark:text-slate-200 dark:ring-white/10"
+          >
+            <Share2 size={14} /> Share
+          </button>
         </div>
 
         {/* mode-specific block */}
@@ -252,6 +293,21 @@ export default function ItemDetail({ id }) {
           )}
         </div>
 
+        {/* pickup spot */}
+        {item.pickupSpot && (
+          <div className="mt-4 px-4">
+            <div className="card flex items-center gap-3 p-4">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300">
+                <MapPin size={17} />
+              </span>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wide muted">Pickup spot</p>
+                <p className="text-[14px] font-extrabold tracking-tight text-slate-900 dark:text-white">{item.pickupSpot}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* owner */}
         <div className="mt-4 px-4">
           <SectionHeader title="Listed by" />
@@ -272,12 +328,12 @@ export default function ItemDetail({ id }) {
               </p>
             </div>
             <div className="shrink-0 text-right">
-              <Rating rating={item.owner?.rating} count={item.owner?.ratingCount} />
+              {api.FEATURE_RATINGS && <Rating rating={item.owner?.rating} count={item.owner?.ratingCount} />}
               {item.owner?.id ? (
                 <button
                   type="button"
                   onClick={() => setPersonId(item.owner.id)}
-                  className="mt-1.5 flex items-center gap-1 text-[11.5px] font-bold text-brand-700 active:scale-95 dark:text-brand-300"
+                  className="mt-1.5 inline-flex min-h-11 items-center gap-1 px-2 text-[11.5px] font-bold text-brand-700 active:scale-95 dark:text-brand-300"
                 >
                   <UserRound size={11} /> Profile
                 </button>
@@ -295,7 +351,7 @@ export default function ItemDetail({ id }) {
             <ul className="mt-2 space-y-1 text-[12.5px] leading-snug text-white/70">
               <li>· Meet at the library or canteen — always a public spot.</li>
               <li>· Check the item before you pay; no refunds through the app.</li>
-              <li>· Keep the chat on StudentSetu until you have each other's email.</li>
+              <li>· Contact details appear only after a request is accepted. Then use the email or WhatsApp button in Activity.</li>
             </ul>
             <p className="mt-2.5 flex items-center gap-1.5 text-[11.5px] font-bold text-white/50">
               <MapPin size={12} /> Graphic Era Hill University, Dehradun
@@ -303,7 +359,7 @@ export default function ItemDetail({ id }) {
             <button
               type="button"
               onClick={() => setReportOpen(true)}
-              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2 text-[12.5px] font-bold text-white/80 ring-1 ring-white/15 transition hover:bg-white/15 active:scale-[.99]"
+              className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2 text-[12.5px] font-bold text-white/80 ring-1 ring-white/15 transition hover:bg-white/15 active:scale-[.99]"
             >
               <Flag size={12} /> Report this listing
             </button>
@@ -420,7 +476,7 @@ export default function ItemDetail({ id }) {
                   setOfferSheet(false);
                   goTab('items', { tab: 'browse' });
                 }}
-                className="mt-1 w-full rounded-xl px-3 py-2 text-[12.5px] font-bold text-brand-600 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10"
+                className="mt-1 inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 py-2 text-[12.5px] font-bold text-brand-600 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10"
               >
                 None of these fit — list something else
               </button>

@@ -15,7 +15,7 @@ export default function Splash() {
   }, [user, booting, goTab, replaceTop]);
 
   return (
-    <div className="relative flex h-full flex-col items-center justify-center overflow-hidden bg-brand-600 text-white">
+    <div className="relative flex h-full flex-col items-center justify-center overflow-hidden bg-brand-600 px-4 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white">
       <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-400/40 blur-2xl" />
       <div className="absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-accent-500/30 blur-2xl" />
       <div className="relative grid animate-pop place-items-center">

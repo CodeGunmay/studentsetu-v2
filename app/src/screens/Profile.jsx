@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BadgeCheck,
   CalendarClock,
@@ -11,18 +11,20 @@ import {
   Pencil,
   RefreshCw,
   FileText,
+  LifeBuoy,
   ShieldAlert,
   Sparkles,
   Sun,
   ToggleRight,
   Trash2,
+  UserRoundX,
   Users,
   Zap,
 } from 'lucide-react';
 import api, { getFailureMode } from '../api';
 import { useApp } from '../context/AppContext';
 import { useAsync } from '../lib/hooks';
-import { timeAgo } from '../lib/format';
+import { contentKinds, timeAgo } from '../lib/format';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import BottomSheet from '../ui/BottomSheet';
@@ -43,33 +45,39 @@ import Rating from '../ui/Stars';
  *  • the demo controls only exist in mock mode, so a reviewer can never mistake a
  *    reset of fake data for something that happened on a server
  */
+const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0';
+
 export default function Profile() {
-  const { user, pop, goTab, push, signOut, refreshUser, theme, setTheme, isDark, toast, version } = useApp();
+  const { user, goBack, goTab, push, signOut, refreshUser, theme, setTheme, isDark, toast, version } = useApp();
   const [editor, setEditor] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [busy, setBusy] = useState('');
   const [failing, setFailing] = useState(() => getFailureMode());
   const [freeOpen, setFreeOpen] = useState(false);
-  const [delOpen, setDelOpen] = useState(false);
-  const [delPass, setDelPass] = useState('');
-  const [delError, setDelError] = useState('');
-
-  const deleteMine = async () => {
-    setBusy('delete');
-    setDelError('');
-    try {
-      await api.deleteAccount(delPass);
-      setDelOpen(false);
-      toast('Your account and its data have been deleted', 'success');
-      await signOut();
-    } catch (err) {
-      setDelError(err.message);
-    } finally {
-      setBusy('');
-    }
-  };
   const [freeLines, setFreeLines] = useState(() => (user?.freeTime || []).join('\n'));
   const [freeError, setFreeError] = useState('');
+  const [waText, setWaText] = useState(user?.whatsapp || '');
+  const [waError, setWaError] = useState('');
+  const [waBusy, setWaBusy] = useState(false);
+  useEffect(() => {
+    setWaText(user?.whatsapp || '');
+  }, [user?.whatsapp]);
+  const saveWhatsapp = async () => {
+    setWaError('');
+    setWaBusy(true);
+    try {
+      await api.updateWhatsApp(waText);
+      await refreshUser();
+      toast('WhatsApp number saved', 'success');
+    } catch (err) {
+      setWaError(err.message);
+    } finally {
+      setWaBusy(false);
+    }
+  };
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteText, setDeleteText] = useState('');
+  const [deleteError, setDeleteError] = useState('');
   // Blocks are mock-only for now (there is no /api/blocks on the C++ server), so the
   // list is only ever asked for where it can be answered.
   const blocked = useAsync(
@@ -141,7 +149,7 @@ export default function Profile() {
 
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-      <TopBar title="Profile" onBack={user ? pop : undefined} />
+      <TopBar title="Profile" onBack={user ? goBack : undefined} />
 
       <div className="no-bar flex-1 overflow-y-auto px-4 pb-8 pt-3">
         {/* identity */}
@@ -162,17 +170,26 @@ export default function Profile() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => push('verify', { email: user.email })}
-                  className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-400/25 px-2 py-0.5 text-[11px] font-bold text-white ring-1 ring-amber-200/40 active:scale-95"
+                  onClick={async () => {
+                    try {
+                      const sent = await api.requestCode(user.email);
+                      push('verify', { email: user.email, isNew: sent.isNew, devCode: sent.devCode || '' });
+                    } catch (err) {
+                      toast(err.message, 'error');
+                    }
+                  }}
+                  className="mt-1 inline-flex min-h-11 items-center gap-1 rounded-full bg-amber-400/25 px-3 py-2 text-[11px] font-bold text-white ring-1 ring-amber-200/40 active:scale-95"
                 >
                   <ShieldAlert size={11} /> Email not confirmed — tap to finish
                 </button>
               )}
             </div>
-            <div className="shrink-0 text-right">
-              <Rating rating={user.rating} count={user.ratingCount} className="justify-end" />
-              <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-white/60">as a tutor</p>
-            </div>
+            {api.FEATURE_RATINGS && api.FEATURE_TUTORS && (
+              <div className="shrink-0 text-right">
+                <Rating rating={user.rating} count={user.ratingCount} className="justify-end" />
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-white/60">as a tutor</p>
+              </div>
+            )}
           </div>
 
           {!!stats.length && (
@@ -211,11 +228,41 @@ export default function Profile() {
           </div>
         </div>
 
+        {/* whatsapp number (optional, my own profile only) */}
+        <div className="mt-5">
+          <SectionHeader title="WhatsApp number" subtitle="Optional — lets an accepted match chat with you straight away" />
+          <div className="card space-y-2 p-4">
+            <Field label="WhatsApp number" htmlFor="wa-number" error={waError} hint="10-digit Indian mobile — starting +91 is fine, or leave blank">
+              <input
+                id="wa-number"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={waText}
+                onChange={(e) => {
+                  setWaText(e.target.value);
+                  setWaError('');
+                }}
+                placeholder="+91 98123 45670"
+                aria-invalid={!!waError}
+                className={`field ${waError ? 'field-error' : ''}`}
+              />
+            </Field>
+            <p className="text-[12px] leading-snug muted">
+              Shown only to students whose request you accept, or who accept yours.
+            </p>
+            <Button size="sm" variant="soft" loading={waBusy} disabled={waBusy} onClick={saveWhatsapp}>
+              Save number
+            </Button>
+          </div>
+        </div>
+
         {/* availability */}
+        {(api.FEATURE_CIRCLES || api.TEAMS_ENABLED) && (
         <div className="mt-5">
           <SectionHeader
             title="When I am free"
-            subtitle="Used for the “find common time” check on circles and swaps"
+            subtitle={api.FEATURE_CIRCLES ? 'Used for the “find common time” check on circles and swaps' : 'Used for the “find common time” check on team matches'}
             actionLabel={free.length ? 'Edit' : 'Add'}
             actionAria="Edit when I am free"
             onAction={() => {
@@ -239,6 +286,7 @@ export default function Profile() {
             )}
           </div>
         </div>
+        )}
 
         {/* team up */}
         {api.TEAMS_ENABLED && (
@@ -256,12 +304,14 @@ export default function Profile() {
           <SectionHeader title="Your campus footprint" />
           <div className="card divide-y divide-slate-100 dark:divide-slate-800">
             <RowLink icon={Package} label="Items & listings" value={countText(user.itemsListed, 'listed', 'Open')} onClick={() => goTab('items', { tab: 'mine' })} />
-            <RowLink
-              icon={GraduationCap}
-              label="Tutoring"
-              value={countText(user.teachingCount, 'listing', 'Open')}
-              onClick={() => goTab('skills', { tab: 'paid', side: 'teach' })}
-            />
+            {api.FEATURE_TUTORS && (
+              <RowLink
+                icon={GraduationCap}
+                label="Tutoring"
+                value={countText(user.teachingCount, 'listing', 'Open')}
+                onClick={() => goTab('skills', { tab: 'paid', side: 'teach' })}
+              />
+            )}
             <RowLink
               icon={ToggleRight}
               label="Activity"
@@ -278,7 +328,7 @@ export default function Profile() {
               title="Blocked students"
               subtitle={
                 blockedList.length
-                  ? 'Their listings, tutor listings, teams and requests are hidden from you'
+                  ? `Their ${contentKinds(api)} and requests are hidden from you`
                   : 'Nobody is blocked — open a student profile to block or report them'
               }
               actionLabel={blockedList.length ? 'Refresh' : null}
@@ -335,9 +385,9 @@ export default function Profile() {
 
         {/* legal and help */}
         <div className="mt-5">
-          <SectionHeader title="Legal and help" subtitle="Guides, policies and contact details" />
+          <SectionHeader title="Legal and help" subtitle="Four pages, and the human who reads complaints" />
           <div className="card divide-y divide-slate-100 dark:divide-slate-800">
-            <RowLink icon={FileText} label="Help and safety" value="Read" onClick={() => push('help')} />
+            <RowLink icon={LifeBuoy} label="Help and safety" value="Read" onClick={() => push('help')} />
             <RowLink icon={FileText} label="Privacy policy" value="Read" onClick={() => push('legal', { doc: 'privacy' })} />
             <RowLink icon={FileText} label="Terms of use" value="Read" onClick={() => push('legal', { doc: 'terms' })} />
             <RowLink icon={Users} label="Community rules" value="Read" onClick={() => push('legal', { doc: 'community' })} />
@@ -346,11 +396,7 @@ export default function Profile() {
               icon={Trash2}
               label="Delete my account"
               value={demo ? 'Delete' : 'Needs the API'}
-              onClick={() => {
-                setDelPass('');
-                setDelError('');
-                setDelOpen(true);
-              }}
+              onClick={() => setDeleteOpen(true)}
             />
           </div>
         </div>
@@ -420,7 +466,7 @@ export default function Profile() {
         <div className="mt-6 flex flex-col items-center gap-1.5 text-center">
           <Logo size={18} />
           <p className="text-[11.5px] muted">
-            StudentSetu · v1.0 · {api.USE_MOCK ? 'mock database' : `C++ API at ${api.BASE_URL || 'this origin'}`}
+            StudentSetu · v{appVersion} · {api.USE_MOCK ? 'mock database' : `C++ API at ${api.BASE_URL || 'this origin'}`}
           </p>
           <p className="text-[11px] text-slate-400 dark:text-slate-500">
             Live sync · {version} data update{version === 1 ? '' : 's'} this session
@@ -431,37 +477,89 @@ export default function Profile() {
       <SkillsEditor open={editor} onClose={() => setEditor(false)} teaches={user.teaches} wants={user.wants} />
 
       <BottomSheet
-        open={delOpen}
-        onClose={() => setDelOpen(false)}
+        open={deleteOpen}
+        onClose={() => {
+          setDeleteOpen(false);
+          setDeleteText('');
+          setDeleteError('');
+        }}
         title="Delete your account?"
-        subtitle="This cannot be undone"
+        subtitle={demo ? 'This one is final, and it is immediate' : 'Not available yet'}
         footer={
           <div className="flex gap-2">
-            <Button variant="outline" full onClick={() => setDelOpen(false)}>
-              Cancel
+            <Button
+              variant="outline"
+              full
+              disabled={busy === 'delete'}
+              onClick={() => {
+                setDeleteOpen(false);
+                setDeleteText('');
+                setDeleteError('');
+              }}
+            >
+              Keep it
             </Button>
-            <Button variant="danger" full loading={busy === 'delete'} disabled={!delPass} onClick={deleteMine}>
-              Delete permanently
+            <Button
+              full
+              variant="danger"
+              icon={Trash2}
+              loading={busy === 'delete'}
+              disabled={busy === 'delete' || deleteText.trim() !== 'DELETE'}
+              onClick={async () => {
+                setBusy('delete');
+                setDeleteError('');
+                try {
+                  await api.deleteAccount(deleteText);
+                  setDeleteOpen(false);
+                  setDeleteText('');
+                  setDeleteError('');
+                  toast('Account deleted — everything you posted is gone', 'success');
+                  await signOut();
+                } catch (err) {
+                  setDeleteError(err.message);
+                } finally {
+                  setBusy('');
+                }
+              }}
+            >
+              Delete
             </Button>
           </div>
         }
       >
-        <div className="pb-5">
-          <p className="text-[13px] leading-snug muted">
-            Your profile, listings, tutor listings, teams, free time, waitlist places, exchange circles and blocks are removed. Requests stay
-            for the other student with your name removed; ratings you gave keep their stars without your name; reports you made are kept without
-            your name. This cannot be undone.
-          </p>
-          <Field label="Your password" htmlFor="del-pass" error={delError} className="mt-4">
+        <div className="pb-5 space-y-2.5">
+          <ul className="space-y-1.5">
+            {[
+              `Your ${contentKinds(api)} are removed`,
+              'Requests you sent or received are removed',
+              api.FEATURE_RATINGS ? 'Ratings you gave or earned are removed' : null,
+              'Your blocked-student list is removed',
+            ].filter(Boolean).map((line) => (
+              <li key={line} className="flex gap-2 text-[13px] leading-snug text-slate-700 dark:text-slate-300">
+                <UserRoundX size={13} className="mt-px shrink-0 text-rose-500" />
+                {line}
+              </li>
+            ))}
+          </ul>
+          <Field label="Type DELETE to confirm" htmlFor="delete-confirm" error={deleteError}>
             <input
-              id="del-pass"
-              type="password"
-              autoComplete="current-password"
-              value={delPass}
-              onChange={(e) => setDelPass(e.target.value)}
-              className={`field ${delError ? 'field-error' : ''}`}
+              id="delete-confirm"
+              value={deleteText}
+              onChange={(e) => {
+                setDeleteText(e.target.value);
+                setDeleteError('');
+              }}
+              placeholder="DELETE"
+              autoComplete="off"
+              aria-invalid={!!deleteError}
+              className={`field font-mono ${deleteError ? 'field-error' : ''}`}
             />
           </Field>
+          <p className="text-[12px] leading-snug muted">
+            {demo
+              ? 'You are signed out afterwards. There is no restore, and no email is sent, because this is the demo database.'
+              : 'The API does not have an account-delete route yet, so this refuses rather than pretending. Nothing is half-deleted.'}
+          </p>
         </div>
       </BottomSheet>
 
@@ -522,9 +620,17 @@ export default function Profile() {
       >
         <Field label="What happens">
           <ul className="space-y-1.5 pb-5 text-[13px] leading-relaxed muted">
-            <li>· The mock database is rebuilt from its seed: 5 students, 9 items, 5 tutors, 3 requests.</li>
+            <li>· The mock database is rebuilt from its seed: 5 students, 9 items, 3 requests{api.FEATURE_TUTORS ? ' and 5 tutors' : ''}.</li>
             <li>· Your two pending requests come back, so the Activity badge shows 2 again.</li>
-            <li>· Circles you created and ratings you left are cleared with everything else.</li>
+            {(api.FEATURE_CIRCLES || api.FEATURE_RATINGS) && (
+              <li>
+                ·{' '}
+                {[api.FEATURE_CIRCLES ? 'Circles you created' : null, api.FEATURE_RATINGS ? 'ratings you left' : null]
+                  .filter(Boolean)
+                  .join(' and ')}{' '}
+                are cleared with everything else.
+              </li>
+            )}
             <li>· You stay signed in as Gunmay, the demo account.</li>
           </ul>
         </Field>

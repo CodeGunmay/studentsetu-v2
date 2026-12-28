@@ -8,10 +8,9 @@ import { ChipInput, Field, Segmented } from '../ui/Inputs';
 import { SkillChips, TeamTypeTag } from '../ui/Cards';
 import { cleanTeamDraft, TEAM_LIMITS, TEAM_TYPE_OPTIONS, validateTeamDraft } from '../lib/teamForm';
 import { deadlineLabel } from '../lib/format';
-import { campusDate } from '../lib/campusDate';
 
 const SPOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const today = () => campusDate();
+const today = () => new Date().toISOString().slice(0, 10);
 
 /**
  * Post a team: the three academic kinds, each with its own extra questions.
@@ -19,7 +18,7 @@ const today = () => campusDate();
  * so a draft accepted here is accepted by the server too.
  */
 export default function PostTeam({ type = 'hackathon' } = {}) {
-  const { pop, replaceTop, goTab, toast } = useApp();
+  const { goBack, replaceTop, goTab, toast } = useApp();
   const [form, setForm] = useState({
     type: TEAM_TYPE_OPTIONS.some((o) => o.value === type) ? type : 'hackathon',
     title: '',
@@ -66,7 +65,7 @@ export default function PostTeam({ type = 'hackathon' } = {}) {
 
   return (
     <div className="flex h-full flex-col bg-canvas dark:bg-slate-950">
-      <TopBar title="Post a team" subtitle="Hackathon · Project · study group" onBack={pop} right={<span />} />
+      <TopBar title="Post a team" subtitle="Hackathon · Project · study group" onBack={goBack} right={<span />} />
 
       <div className="no-bar min-h-0 flex-1 overflow-y-auto px-4 pb-10 pt-3">
         <form onSubmit={submit} className="space-y-4" noValidate>
@@ -113,7 +112,7 @@ export default function PostTeam({ type = 'hackathon' } = {}) {
                   type="button"
                   onClick={() => set('spots')(n)}
                   aria-pressed={Number(form.spots) === n}
-                  className={`h-10 w-11 rounded-xl text-[14px] font-extrabold transition active:scale-95 ${
+                  className={`h-11 w-11 rounded-xl text-[14px] font-extrabold transition active:scale-95 ${
                     Number(form.spots) === n
                       ? 'bg-brand-600 text-white shadow-lift'
                       : 'bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'

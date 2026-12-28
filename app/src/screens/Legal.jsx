@@ -1,4 +1,5 @@
 import { AlertCircle, Clock, Mail, UserRound } from 'lucide-react';
+import api from '../api';
 import { useApp } from '../context/AppContext';
 import { SectionHeader, TopBar } from '../ui/Chrome';
 import Button from '../ui/Button';
@@ -19,6 +20,16 @@ import Button from '../ui/Button';
  */
 
 const PLACEHOLDER = '[Final text to be added]';
+
+/** WhatsApp and photo sentences that are true today, printed under the matching privacy headings. */
+const EXTRA_LINES = {
+  'What we collect when you sign up':
+    'If you add one, we also store your WhatsApp number. Photos you add to a listing are stored with it and shown to logged-in students with that listing.',
+  'Who can see your contact details':
+    'Your WhatsApp number is shown only to a student whose request you accept, or who accepts yours — never on your profile, listings or cards.',
+  'How long we keep it, and how to delete it':
+    'Deleting a listing deletes its photos. Deleting your account deletes your WhatsApp number and listing photos with everything else.',
+};
 
 const DOCS = {
   privacy: {
@@ -61,7 +72,7 @@ const DOCS = {
 };
 
 export default function Legal({ doc = 'privacy' }) {
-  const { pop, push } = useApp();
+  const { goBack, push } = useApp();
   const isGrievance = doc === 'grievance';
   const meta = DOCS[doc] || DOCS.privacy;
 
@@ -70,7 +81,7 @@ export default function Legal({ doc = 'privacy' }) {
       <TopBar
         title={isGrievance ? 'Grievance officer' : meta.title}
         subtitle={isGrievance ? 'The human who handles complaints' : meta.subtitle}
-        onBack={pop}
+        onBack={goBack}
         right={<span />}
       />
 
@@ -104,12 +115,17 @@ export default function Legal({ doc = 'privacy' }) {
           </div>
         ) : (
           <div className="space-y-3.5">
-            {meta.sections.map((heading) => (
+            {meta.sections
+              .filter((heading) => api.FEATURE_TUTORS || heading !== 'Payment for tutoring is between you two')
+              .map((heading) => (
               <section key={heading} className="card p-4">
                 <h2 className="text-[14.5px] font-extrabold tracking-tight text-slate-900 dark:text-white">
                   {heading}
                 </h2>
                 <p className="mt-1.5 text-[13px] leading-relaxed muted">{PLACEHOLDER}</p>
+                {doc === 'privacy' && EXTRA_LINES[heading] && (
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">{EXTRA_LINES[heading]}</p>
+                )}
               </section>
             ))}
 
@@ -128,8 +144,9 @@ export default function Legal({ doc = 'privacy' }) {
             <SectionHeader title="The short version, from the sign-up screen" />
             <div className="card space-y-2 p-4">
               {[
-                'Your name, college email, branch, year, skills, free time, listings and requests',
+                'Your name, college email, branch, year, skills, free time, listings (with photos and pickup spot) and requests',
                 'Contact details are shared only after a request is accepted',
+                'An optional WhatsApp number is stored, and shown only after an accepted request — deleting your account deletes it',
                 'You can delete your account any time',
               ].map((line) => (
                 <p key={line} className="flex gap-2 text-[13px] leading-snug text-slate-700 dark:text-slate-300">

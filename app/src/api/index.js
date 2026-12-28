@@ -21,7 +21,7 @@ import {
   parseSlot,
   parseSlots,
   rateStars,
-  OTP_COOLDOWN_MS,
+  CODE_COOLDOWN_MS,
   matchTeam,
   rankTeams,
   teamIsLive,
@@ -58,7 +58,18 @@ import {
    branch of each of those functions refuses instead of calling them.
 */
 import * as A from './adapters.js';
-import { BASE_URL, DEMO_HINTS, TEAMS_ENABLED, TOKEN_KEY, USE_MOCK } from './env.js';
+import {
+  BASE_URL,
+  DEMO_HINTS,
+  FEATURE_CIRCLES,
+  FEATURE_RATINGS,
+  FEATURE_TEAMUP,
+  FEATURE_TUTORS,
+  SHARE_BASE_URL,
+  TEAMS_ENABLED,
+  TOKEN_KEY,
+  USE_MOCK,
+} from './env.js';
 import { ApiError } from './errors.js';
 import { addUnauthorizedHandler, call, clearToken, getToken, setToken, setUnauthorizedHandler } from './client.js';
 import { endOfCampusDay } from '../lib/campusDate.js';
@@ -66,7 +77,7 @@ import { endOfCampusDay } from '../lib/campusDate.js';
 /** Let the app react to a dead session as well (see AppContext). */
 export { addUnauthorizedHandler };
 
-export { BASE_URL, USE_MOCK, DEMO_HINTS };
+export { BASE_URL, USE_MOCK, DEMO_HINTS, SHARE_BASE_URL };
 
 const LATENCY = 300; // fake network delay for the mock
 
@@ -86,8 +97,8 @@ const readToken = () => {
 const writeToken = (value) => (value ? setToken(value) : clearToken());
 
 let db = createSeed();
-/* The token is the only thing kept in localStorage. Passwords, OTP codes and
-   request bodies never go near it, and nothing here writes to the console. */
+/* The token is the only thing kept in localStorage. Sign-in codes and request
+   bodies never go near it, and nothing here writes to the console. */
 let sessionId = readToken();
 let failureMode = false; // mock-only switch: makes the mock fail so error states are visible
 
@@ -160,7 +171,7 @@ const GET = async (path, query, adapt) => {
 };
 const POST = async (path, body, adapt) => {
   const data = await call('POST', `/api${path}`, { body });
-  if (data?.token) setToken(data.token); // login / verify hand us a fresh token
+  if (data?.token) setToken(data.token); // a verified code hands us a fresh token
   if (!USE_MOCK) notify(); // mutations refresh every open screen, like the mock does
   return adapt ? adapt(data) : data;
 };
@@ -226,7 +237,7 @@ function personView(user) {
 /** Contact details, revealed only once a request is accepted. */
 function contactView(user) {
   if (!user) return null;
-  return { id: user.id, name: user.name, email: user.email, initials: initials(user.name), color: user.color };
+  return { id: user.id, name: user.name, email: user.email, whatsapp: user.whatsapp || null, initials: initials(user.name), color: user.color };
 }
 
 export const MODE_LABEL = { free: 'Free', barter: 'Barter', sell: 'Sell' };
@@ -248,6 +259,8 @@ function itemView(item) {
     modeLabel: MODE_LABEL[item.mode],
     price: item.mode === 'sell' ? item.price : null,
     wants: item.wants || [],
+    photos: item.photos || [],
+    pickupSpot: item.pickupSpot || null,
     condition: item.condition,
     description: item.description,
     available: item.available,
@@ -468,68 +481,140 @@ function recomputeRating(user) {
 
 /* ------------------------------------------------------------------- auth */
 
-/**
- * The C++ server emails a 6-digit code and, in its dev config, also hands it
- * back as `devOtp`. That code is only ever forwarded to the UI when hints are
- * explicitly allowed (mock dev server, or VITE_DEMO_HINTS=true) — a production
- * bundle must not show either half of someone's sign-up ceremony, and no code
- * or password is ever written to storage or the console.
- */
-const DEV_OTP = '123456';
+const DEMO_CODE = '123456';
 const hint = (value) => (DEMO_HINTS ? value : null);
+const cleanEmail = (email) => cleanSkill(email || '');
+const pendingSignups = () => (db.pendingSignups ||= []);
 
-/** POST /api/register  { name, email, branch, year, password, teaches, wants } */
-export async function register(payload) {
-  const name = String(payload.name || '').trim();
-  const email = cleanSkill(payload.email || '');
-  const password = String(payload.password || '');
-  const teaches = uniqSkills(payload.teaches || []);
-  const wants = uniqSkills(payload.wants || []);
+function collegeEmail(email) {
+  const key = cleanEmail(email);
+  if (!key) throw new ApiError('Enter your college email', 'email');
+  if (!key.endsWith('@geu.ac.in')) throw new ApiError('College emails must end with @geu.ac.in', 'email');
+  return key;
+}
 
-  if (name.length < 2) throw new ApiError('Enter your full name', 'name');
-  if (!email.endsWith('@geu.ac.in')) throw new ApiError('Use your college email ending in @geu.ac.in', 'email');
-  if (!BRANCHES.includes(payload.branch)) throw new ApiError('Pick your branch', 'branch');
-  const year = Number(payload.year);
-  if (!(year >= 1 && year <= 4)) throw new ApiError('Pick your year (1 to 4)', 'year');
-  if (password.length < 6) throw new ApiError('Password must be at least 6 characters', 'password');
-  if (!teaches.length) throw new ApiError('Add at least one skill you can teach', 'teaches');
+function assertCodeReady(sentAt) {
+  const wait = CODE_COOLDOWN_MS - (Date.now() - (sentAt || 0));
+  if (sentAt && wait > 0) throw new ApiError(`You can ask for another code in ${Math.ceil(wait / 1000)}s.`, 'code');
+}
+
+const isNewFlag = (data) => data?.isNew === true || data?.newUser === true || data?.isNew === 1 || data?.newUser === 1;
+
+/** POST /auth/request-code { email } → { ok, isNew, devCode } */
+export async function requestCode(email) {
+  const key = collegeEmail(email);
 
   if (!USE_MOCK) {
-    // flat JSON: the two skill lists travel as "C++, DBMS"
-    return POST('/register', {
-      name,
-      email,
-      branch: payload.branch,
-      year,
-      password,
-      teaches: A.joinList(teaches),
-      wants: A.joinList(wants),
-    });
+    const data = await POST('/auth/request-code', { email: key });
+    const isNew = isNewFlag(data);
+    return { ok: true, email: key, isNew, newUser: isNew, devCode: hint(data.devCode ?? null), message: 'We sent a 6-digit code to your college email.' };
   }
 
   await settle();
-  // WHAT ENFORCES CONSENT, AND WHERE. The required-ticks rule is enforced by the register
-  // screen (src/screens/auth/Register.jsx): both boxes or the button does not submit, and
-  // src/lib/trustForm.js `validateConsent` is the single definition of that rule, tested in
-  // scripts/test-trust.mjs. This function *records* what it is told: it stamps the three
-  // consent fields when they are there and stores nulls when they are not, rather than
-  // refusing. Two reasons: (1) there is no consent column on the C++ `users` table yet, so a
-  // refusal here would be a mock-only rule that disappears the moment real mode works, which
-  // is the kind of lie a demo should not tell; (2) the existing suite registers without the
-  // fields and rule 1 of this change says no existing test is edited. When the backend gains
-  // the column, the refusal moves here, above the USE_MOCK split, and the test gains one line.
-  if (db.users.some((u) => u.email === email)) throw new ApiError('That email is already registered', 'email');
-  if (USE_MOCK && !DEMO_HINTS) {
-    // no dev code to hand the reviewer: the mock still stores a code, it is just
-    // never returned, exactly as the production API would behave
+  const user = db.users.find((u) => u.email === key);
+  if (user) {
+    assertCodeReady(user.codeSentAt);
+    user.code = DEMO_CODE;
+    user.codeSentAt = Date.now();
+    notify();
+    return { ok: true, email: key, isNew: false, newUser: false, devCode: hint(DEMO_CODE), message: 'We sent a 6-digit code to your college email.' };
   }
 
+  let pending = pendingSignups().find((item) => item.email === key);
+  if (!pending) {
+    pending = { email: key, code: null, codeSentAt: 0, emailVerified: false };
+    pendingSignups().push(pending);
+  }
+  assertCodeReady(pending.codeSentAt);
+  pending.code = DEMO_CODE;
+  pending.codeSentAt = Date.now();
+  pending.emailVerified = false;
+  notify();
+  return { ok: true, email: key, isNew: true, newUser: true, devCode: hint(DEMO_CODE), message: 'We sent a 6-digit code to your college email.' };
+}
+
+/** POST /auth/verify-code { email, code } → existing students get a session; new emails get isNew. */
+export async function verifyCode(email, code) {
+  const key = collegeEmail(email);
+  const digits = String(code || '').replace(/\D/g, '');
+
+  if (!USE_MOCK) {
+    const data = await POST('/auth/verify-code', { email: key, code: digits });
+    const isNew = isNewFlag(data);
+    const raw = data.user || data;
+    if (!isNew && (data.token || raw?.id)) {
+      myId = A.toId(raw.id);
+      mePerson = A.toMe(raw);
+    }
+    return { ok: true, email: key, isNew, newUser: isNew, token: data.token || null, user: !isNew && (data.token || raw?.id) ? A.toMe(raw) : null };
+  }
+
+  await settle();
+  if (digits.length !== 6) throw new ApiError('Enter the 6-digit code we sent you.', 'code');
+
+  const user = db.users.find((u) => u.email === key);
+  if (user) {
+    if (user.code !== digits) throw new ApiError('That code is not right. Check the email, or send a new one.', 'code');
+    user.code = null;
+    user.codeSentAt = 0;
+    sessionId = user.id;
+    myId = user.id;
+    writeToken(user.id);
+    notify();
+    return { ok: true, email: key, isNew: false, newUser: false, token: user.id, user: mePayload(user) };
+  }
+
+  const pending = pendingSignups().find((item) => item.email === key);
+  if (!pending) throw new ApiError('Request a code for this email first.', 'email');
+  if (pending.code !== digits) throw new ApiError('That code is not right. Check the email, or send a new one.', 'code');
+  pending.code = null;
+  pending.codeSentAt = 0;
+  pending.emailVerified = true;
+  notify();
+  return { ok: true, email: key, isNew: true, newUser: true, token: null, user: null };
+}
+
+/** POST /auth/complete-registration { email, name, branch, year, teaches, wants, consentAge, consentPolicy } */
+export async function completeRegistration(email, profile = {}) {
+  const key = collegeEmail(email);
+  const name = String(profile.name || '').trim();
+  const branch = profile.branch;
+  const year = Number(profile.year);
+  const teaches = uniqSkills(profile.teaches || []);
+  const wants = uniqSkills(profile.wants || []);
+
+  if (name.length < 2) throw new ApiError('Enter your full name', 'name');
+  if (!BRANCHES.includes(branch)) throw new ApiError('Pick your branch', 'branch');
+  if (!(year >= 1 && year <= 6)) throw new ApiError('Pick your year (1 to 6)', 'year');
+
+  if (!USE_MOCK) {
+    const data = await POST('/auth/complete-registration', {
+      email: key,
+      name,
+      branch,
+      year,
+      teaches: A.joinList(teaches),
+      wants: A.joinList(wants),
+      consentAge: !!profile.consentAge,
+      consentPolicy: !!profile.consentPolicy,
+    });
+    const raw = data.user || data;
+    myId = A.toId(raw?.id);
+    mePerson = raw && (raw.id || raw.email || raw.name) ? A.toMe(raw) : null;
+    return { ok: true, email: key, isNew: true, newUser: true, token: data.token || null, user: mePerson };
+  }
+
+  await settle();
+  const pending = pendingSignups().find((item) => item.email === key);
+  if (!pending?.emailVerified) throw new ApiError('Verify the code we emailed you first.', 'code');
+  if (db.users.some((u) => u.email === key)) throw new ApiError('That email is already registered', 'email');
+
+  // The form enforces the ticks; the mock records what it is told, as before.
   const user = {
     id: `u${db.seq.user++}`,
     name,
-    email,
-    password,
-    branch: payload.branch,
+    email: key,
+    branch,
     year,
     teaches,
     wants,
@@ -537,108 +622,20 @@ export async function register(payload) {
     rating: 0,
     ratingCount: 0,
     color: 'violet',
-    verified: false,
-    otp: DEV_OTP,
-    otpSentAt: Date.now(),
+    verified: true,
+    whatsapp: '',
     joinedAt: Date.now(),
-    // when the ticks happened, and which wording they agreed to; null means "not on file"
-    ageConfirmedAt: payload.consentAge ? Date.now() : null,
-    consentAt: payload.consentAge && payload.consentPolicy ? Date.now() : null,
-    consentVersion: payload.consentAge && payload.consentPolicy ? CONSENT_VERSION : null,
+    ageConfirmedAt: profile.consentAge ? Date.now() : null,
+    consentAt: profile.consentAge && profile.consentPolicy ? Date.now() : null,
+    consentVersion: profile.consentAge && profile.consentPolicy ? CONSENT_VERSION : null,
   };
   db.users.push(user);
-  notify();
-  return { ok: true, email, devOtp: hint(DEV_OTP), message: 'We sent a 6-digit code to your college email.' };
-}
-
-/** POST /api/otp/resend { email } — the server enforces a 30 second gap. */
-export async function resendOtp(email) {
-  const key = cleanSkill(email || '');
-  if (!USE_MOCK) return POST('/otp/resend', { email: key });
-
-  await settle();
-  const user = db.users.find((u) => u.email === key);
-  if (!user) throw new ApiError('No account with that college email.', 'email');
-  if (user.verified) throw new ApiError('That account is already verified — just sign in.', 'email');
-  const since = Date.now() - (user.otpSentAt || 0);
-  if (since < OTP_COOLDOWN_MS) {
-    throw new ApiError(`You can ask for another code in ${Math.ceil((OTP_COOLDOWN_MS - since) / 1000)}s.`, 'otp');
-  }
-  user.otp = DEV_OTP;
-  user.otpSentAt = Date.now();
-  notify();
-  return { ok: true, devOtp: hint(DEV_OTP) };
-}
-
-/** POST /api/verify { email, otp } → { ok, token, user } */
-export async function verifyOtp({ email, otp }) {
-  const key = cleanSkill(email || '');
-  const code = String(otp || '').replace(/\D/g, '');
-
-  if (!USE_MOCK) {
-    const data = await POST('/verify', { email: key, otp: code });
-    const raw = data.user || data;
-    myId = A.toId(raw.id);
-    mePerson = A.toMe(raw);
-    notify();
-    return { token: data.token, user: A.toMe(raw) };
-  }
-
-  await settle();
-  const user = db.users.find((u) => u.email === key);
-  if (!user) throw new ApiError('No account with that college email.', 'email');
-  if (code.length !== 6) throw new ApiError('Enter the 6-digit code we sent you.', 'otp');
-  if (!user.verified && code !== user.otp) throw new ApiError('That code is not right. Check the email, or send a new one.', 'otp');
-  user.verified = true;
-  user.otp = null;
+  db.pendingSignups = pendingSignups().filter((item) => item.email !== key);
   sessionId = user.id;
   myId = user.id;
   writeToken(user.id);
   notify();
-  return { token: user.id, user: mePayload(user) };
-}
-
-/** POST /api/login { email, password } → { ok, token, user } */
-export async function login({ email, password }) {
-  const key = cleanSkill(email || '');
-
-  if (!USE_MOCK) {
-    const data = await POST('/login', { email: key, password: String(password || '') });
-    const raw = data.user || data;
-    myId = A.toId(raw.id);
-    mePerson = A.toMe(raw);
-    notify();
-    return { token: data.token, user: A.toMe(raw), needsVerify: data.needsVerify === true || data.needsVerify === 1 };
-  }
-
-  await settle();
-  const user = db.users.find((u) => u.email === key);
-  if (!user || user.password !== String(password)) {
-    // never say which half was wrong, and never leak the demo password
-    throw new ApiError('Wrong email or password.', 'password');
-  }
-  if (!user.verified) {
-    throw new ApiError('Confirm your college email to finish signing up.', 'otp', {
-      needsVerify: true,
-      devOtp: hint(user.otp || DEV_OTP),
-      email: user.email,
-    });
-  }
-  sessionId = user.id;
-  myId = user.id;
-  writeToken(user.id);
-  notify();
-  return { token: user.id, user: mePayload(user) };
-}
-
-/**
- * Mock-only convenience: signs in as the seed student so a reviewer can explore
- * without typing. There is no such route on the C++ server, so it is refused
- * there and the UI hides the button in real mode.
- */
-export async function demoLogin() {
-  if (!USE_MOCK) throw new ApiError('Demo sign-in only exists in mock mode.');
-  return login(DEMO_ACCOUNT);
+  return { ok: true, email: key, isNew: true, newUser: true, token: user.id, user: mePayload(user) };
 }
 
 /** POST /api/logout */
@@ -664,14 +661,14 @@ export async function logout() {
 
 /**
  * Delete my account and everything about it (Play Store + DPDP requirement).
- * Real mode: POST /api/me/delete { password }. The password is asked again so a
- * borrowed, unlocked phone cannot delete someone's account.
+ * Real mode: POST /api/me/delete { confirmation }. The student types DELETE so
+ * a borrowed, unlocked phone cannot delete an account with one stray tap.
  */
-export async function deleteAccount(password) {
-  const pw = String(password || '');
-  if (!pw) throw new ApiError('Enter your password to confirm.', 'password');
+export async function deleteAccount(confirmation) {
+  const text = String(confirmation || '').trim();
+  if (text !== 'DELETE') throw new ApiError('Type DELETE to confirm.', 'confirmation');
   if (!USE_MOCK) {
-    await POST('/me/delete', { password: pw });
+    await POST('/me/delete', { confirmation: text });
     clearToken();
     myId = null;
     mePerson = null;
@@ -681,7 +678,6 @@ export async function deleteAccount(password) {
   await settle();
   const user = db.users.find((u) => u.id === sessionId);
   if (!user) throw new ApiError('Please log in again.', null, { status: 401 });
-  if (user.password !== pw) throw new ApiError('Password is wrong', 'password');
   const id = user.id;
   const myItems = new Set(db.items.filter((i) => i.ownerId === id).map((i) => i.id));
   const myTeams = new Set(db.teams.filter((t) => t.ownerId === id).map((t) => t.id));
@@ -696,6 +692,7 @@ export async function deleteAccount(password) {
   db.circles = db.circles.filter((c) => !(c.memberIds || []).includes(id) && c.ownerId !== id);
   // blocks involving the student go; reports they made stay without their name (privacy policy)
   db.blocks = (db.blocks || []).filter((b) => b.blockerId !== id && b.blockedId !== id);
+  db.pendingSignups = pendingSignups().filter((item) => item.email !== user.email);
   db.reports = (db.reports || []).map((r) => (r.byId === id ? { ...r, byId: null } : r));
   db.users = db.users.filter((u) => u.id !== id);
   sessionId = null;
@@ -732,6 +729,9 @@ function mePayload(user) {
     consentVersion: user.consentVersion ?? null,
     consentAt: user.consentAt ?? null,
     ageConfirmedAt: user.ageConfirmedAt ?? null,
+    // My own number, readable only by me (it is absent from personView, so no
+    // profile, card or person sheet can carry it).
+    whatsapp: user.whatsapp || '',
   };
 }
 
@@ -772,6 +772,26 @@ export async function updateSkills({ teaches, wants }) {
   user.wants = cleanWant;
   notify();
   return personView(user);
+}
+
+/** POST /api/me/whatsapp { whatsapp } — optional 10-digit Indian mobile, +91 welcome. */
+export async function updateWhatsApp(number) {
+  const raw = String(number || '').replace(/[\s-]/g, '');
+  let digits = raw.startsWith('+91') ? raw.slice(3) : raw;
+  if (/^91\d{10}$/.test(digits)) digits = digits.slice(2);
+  if (digits && !/^[6-9]\d{9}$/.test(digits)) {
+    throw new ApiError('Enter a 10-digit Indian mobile number (starting +91 is fine, or leave it blank)', 'whatsapp');
+  }
+  if (!USE_MOCK) {
+    await POST('/me/whatsapp', { whatsapp: digits });
+    notify();
+    return { whatsapp: digits };
+  }
+  await settle();
+  const user = me();
+  user.whatsapp = digits;
+  notify();
+  return { whatsapp: digits };
 }
 
 /* ------------------------------------------------------------------ items */
@@ -864,6 +884,7 @@ export async function listItem(payload) {
         category: payload.category,
         mode: payload.mode,
         price: payload.mode === 'sell' ? Number(payload.price) : 0,
+        pickupSpot: String(payload.pickupSpot || '').trim(),
         wantsInReturn: A.joinList(wants),
       },
       (data) => A.toItem(data, ensureMeCache())
@@ -874,6 +895,13 @@ export async function listItem(payload) {
   const title = String(payload.title || '').trim();
   const mode = payload.mode;
   if (title.length < 3) throw new ApiError('Give your item a clear title (3+ characters)', 'title');
+  const blockedWords = ['assignment', 'practical file', 'exam paper', 'question paper'];
+  if (blockedWords.some((word) => title.toLowerCase().includes(word))) {
+    throw new ApiError('Listings for assignments, practical files, exam papers or question papers are not allowed here.', 'title');
+  }
+  const pickupSpot = String(payload.pickupSpot || '').trim();
+  if (!pickupSpot) throw new ApiError('Pick a pickup spot', 'pickupSpot');
+  if (pickupSpot.length > 40) throw new ApiError('Pickup spot is too long — 40 characters max', 'pickupSpot');
   if (!CATEGORIES.includes(payload.category)) throw new ApiError('Pick a category', 'category');
   if (!['free', 'barter', 'sell'].includes(mode)) throw new ApiError('Pick how you want to pass it on', 'mode');
 
@@ -892,6 +920,8 @@ export async function listItem(payload) {
     mode,
     price: mode === 'sell' ? Math.round(price) : null,
     wants: mode === 'barter' ? wants : [],
+    pickupSpot,
+    photos: [],
     condition: String(payload.condition || 'Good').trim() || 'Good',
     description: String(payload.description || '').trim(),
     available: true,
@@ -901,6 +931,26 @@ export async function listItem(payload) {
   db.items.unshift(item);
   notify();
   return itemView(item);
+}
+
+/** POST /api/items/photos { id, photos } — photos are resized data URLs from the browser. */
+export async function addItemPhotos(id, photos) {
+  const list = Array.isArray(photos) ? photos : [];
+  if (list.length > 3) throw new ApiError('You can add up to 3 photos.', 'photos');
+  if (list.some((p) => typeof p !== 'string' || !p.startsWith('data:image/'))) {
+    throw new ApiError('Photos must be images.', 'photos');
+  }
+  if (!USE_MOCK) {
+    await POST('/items/photos', { id: A.fromId(id), photos: list });
+    return { ok: true, photos: list };
+  }
+  await settle();
+  const user = me();
+  const item = findItem(id);
+  if (item.ownerId !== user.id) throw new ApiError('Only the owner can add photos to a listing.');
+  item.photos = list.slice();
+  notify();
+  return { ok: true, photos: item.photos };
 }
 
 /** GET /api/items/mine */
@@ -1846,19 +1896,20 @@ export const api = {
   deleteAccount,
   USE_MOCK,
   BASE_URL,
-  register,
-  login,
-  demoLogin,
+  SHARE_BASE_URL,
+  requestCode,
+  verifyCode,
+  completeRegistration,
   logout,
-  verifyOtp,
-  resendOtp,
   getMe,
   updateSkills,
+  updateWhatsApp,
   getCategories,
   searchItems,
   getBrowse,
   getItem,
   listItem,
+  addItemPhotos,
   getMyItems,
   requestItem,
   joinWaitlist,
@@ -1898,6 +1949,10 @@ export const api = {
   unblockStudent,
   getBlockedStudents,
   TEAMS_ENABLED,
+  FEATURE_TEAMUP,
+  FEATURE_CIRCLES,
+  FEATURE_TUTORS,
+  FEATURE_RATINGS,
   resetDemo,
   subscribe,
   setFailureMode,
@@ -1915,7 +1970,7 @@ export default api;
  *
  * MOCK MODE runs the matching rules of CHANGES.md §"Team Up API" against the demo
  * campus. REAL MODE talks to the routes the C++ server is being asked to add, and
- * refuses outright while VITE_TEAMUP_API is not "true" — there is no fall-through
+ * refuses outright while VITE_FEATURE_TEAMUP is not "true" — there is no fall-through
  * to the demo campus, so a deployment without those routes shows no Team Up at all
  * rather than pretending to have data.
  */
@@ -1924,7 +1979,7 @@ const TEAM_KIND = 'team';
 
 const refuseTeams = () => {
   if (!TEAMS_ENABLED) {
-    throw new ApiError('Team Up is not enabled on this deployment — it needs VITE_TEAMUP_API="true" and a server with /api/teams routes.');
+    throw new ApiError('Team Up is not enabled on this deployment — it needs VITE_FEATURE_TEAMUP="true" and a server with /api/teams routes.');
   }
 };
 
@@ -2336,7 +2391,7 @@ export async function updateTeamProfile(prefs = {}) {
  * `/api/report`, `/api/block`, `/api/blocks`, or account-delete route on the C++
  * server yet, so in real mode each one throws 'Not available yet' before it does
  * anything else — it never reads the demo database as a stand-in, which is the same
- * refusal the Team Up flag uses when `VITE_TEAMUP_API` is off. A deployment without
+ * refusal the Team Up flag uses when `VITE_FEATURE_TEAMUP` is off. A deployment without
  * the backend shows a Report action that says so honestly, and nothing else.
  *
  * What the mock models, and why it is worth modelling:

@@ -53,18 +53,17 @@ const text = async (page) => (await page.textContent('body')) || '';
   await page.getByRole('button', { name: 'Get started' }).click();
   await page.waitForTimeout(400);
   await shot(page, 'login');
-  await page.locator('#login-password').fill('9999');
-  await page.locator('#login-email').fill('gunmay@geu.ac.in');
-  await page.getByRole('button', { name: 'Log in' }).click();
-  await page.waitForTimeout(900);
-  await shot(page, 'login-error');
-  await page.getByRole('button', { name: 'Create an account' }).click();
-  await page.waitForTimeout(400);
-  await page.locator('#reg-email').fill('sam@gmail.com');
-  await page.locator('#reg-name').fill('Sam');
-  await page.getByRole('button', { name: 'Join StudentSetu' }).click();
+  await page.locator('#login-email').fill('person@gmail.com');
+  await page.getByRole('button', { name: 'Send code' }).click();
   await page.waitForTimeout(500);
-  await shot(page, 'register-validation');
+  await shot(page, 'login-error');
+  await page.locator('#login-email').fill('sam@geu.ac.in');
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await page.waitForTimeout(600);
+  await page.locator('#verify-code').fill('000000');
+  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await page.waitForTimeout(500);
+  await shot(page, 'wrong-code');
   await ctx.close();
 }
 
