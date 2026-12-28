@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+build/
+out/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+supabase/.temp/
+supabase/.branches/
+legal/values.json

@@ -39,8 +39,10 @@ does not mean these features are ready for real student data.
 | `assets/play/` | App icons, feature graphic and campus poster |
 | `tooling/` | Quality-tooling templates for later adoption |
 
-These files are being introduced through separate pull requests; a path appears on main
-when its pull request is merged.
+The core React application is now available in `app/` on the main branch.
+Additional supporting components, including the matching engine, database design,
+legal templates, Play Store assets and communication documentation, are maintained
+in separate pull requests and will be added as they are reviewed and merged.
 
 ## Local development
 
