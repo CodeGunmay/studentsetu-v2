@@ -1,24 +1,24 @@
-/** Setu = bridge. The arc + deck is the whole mark, so it survives tiny sizes. */
-export function BridgeMark({ size = 28, className = '' }) {
+/** The S path: one road shaped like an S, with a student (amber dot) at each end. */
+export function SetuMark({ size = 28, className = '' }) {
+  const thick = size <= 24 ? 7 : 6;
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 64 64"
       fill="none"
       className={className}
       role="img"
-      aria-label="StudentSetu bridge logo"
+      aria-label="StudentSetu logo"
     >
       <path
-        d="M2.5 22.5C9.5 7 22.5 7 29.5 22.5"
+        d="M40.7 17 A10 10 0 1 0 32 32 A10 10 0 1 1 23.3 47"
         stroke="currentColor"
-        strokeWidth="2.6"
+        strokeWidth={thick}
         strokeLinecap="round"
       />
-      <path d="M1 22.5h30" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M8.6 16.4v6.1M16 13.4v9.1M23.4 16.4v6.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="16" cy="27.4" r="1.7" fill="#F59E0B" />
+      <circle cx="40.7" cy="17" r={thick - 1} fill="#F59E0B" />
+      <circle cx="23.3" cy="47" r={thick - 1} fill="#F59E0B" />
     </svg>
   );
 }
@@ -33,7 +33,7 @@ export default function Logo({ size = 24, tone = 'brand', className = '' }) {
         }`}
         style={{ width: size + 12, height: size + 12 }}
       >
-        <BridgeMark size={size} className={tone === 'light' ? 'text-white' : 'text-white'} />
+        <SetuMark size={size} className="text-white" />
       </span>
       <span className={`text-[19px] font-extrabold tracking-tight ${tone === 'light' ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
         Student<span className={tone === 'light' ? 'text-accent-300' : 'text-brand-600 dark:text-brand-300'}>Setu</span>
