@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import Logo from '../../ui/Logo';
+import { BridgeMark } from '../../ui/Logo';
 import { useApp } from '../../context/AppContext';
 
 /** Splash: brand moment, then straight into the app (or the intro). */
@@ -20,7 +20,7 @@ export default function Splash() {
       <div className="absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-accent-500/30 blur-2xl" />
       <div className="relative grid animate-pop place-items-center">
         <div className="grid h-24 w-24 place-items-center rounded-[28px] bg-white/10 ring-1 ring-white/25 backdrop-blur">
-          <Logo size={44} tone="light" className="flex-col gap-2" />
+          <BridgeMark size={52} className="text-white" />
         </div>
       </div>
       <h1 className="relative mt-7 text-[26px] font-extrabold tracking-tight">
