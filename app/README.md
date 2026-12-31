@@ -104,6 +104,23 @@ test in this repository starts, mocks or talks to a server.
 
 ---
 
+## Website and app addresses
+
+The web build has a small public website in front of the app (React Router):
+
+| Address | What it shows |
+| --- | --- |
+| `/` | Landing page: what StudentSetu is, launch features, how it works |
+| `/how-it-works` | Signing in, passing on items, skill swaps, what cannot be listed |
+| `/safety` | Contact details, meeting in person, report and block, deleting your account |
+| `/about` | Why it exists, who builds it, where it is now |
+| `/app` | The app itself (unchanged; it keeps its own screen navigation) |
+
+Website pages share `src/pages/SiteLayout.jsx` (Navbar on top, Footer at the bottom). Website parts live
+in `src/components/` (Navbar, Hero, Card, Footer); app parts stay in `src/ui/`. The website only lists
+launch features. The installed home-screen app opens at `/app` (`start_url` in the manifest). The phone
+app build sets `VITE_APP_ONLY=true` and skips the website.
+
 ## What is on screen
 
 At launch, four tabs — Home, Items, Skills, Activity — plus Profile behind the avatar:
@@ -148,6 +165,9 @@ src/
                 Teams, TeamDetail, PostTeam) and auth/ for splash, onboarding, login, register, verify
   ui/           Button, Inputs, Cards, States, Chrome, BottomSheet, CircleCard, ExchangeCircle, Stars,
                 TeamUpPrefs, PersonSheet, ReportSheet, …
+  components/   website parts: Navbar, Hero, Card, Footer
+  pages/        website pages: SiteLayout, Landing, HowItWorks, Safety, About, Page
+  Site.jsx      the routes (website pages and /app)
   lib/          hooks.js (useAsync, useOnActive, usePolling, useExclusive, useDebounced), format.js,
                 campusDate.js, teamForm.js, trustForm.js
 public/         sw.js (offline shell cache — never touches /api), manifest icons
