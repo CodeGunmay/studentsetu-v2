@@ -75,13 +75,17 @@ Current milestone: 1 finishing (store accounts); milestone 2 (Supabase backend) 
   `node legal/scripts/build-legal.mjs` refuses to build while fields are empty.
 - `assets/play/` — app icons, feature graphic, poster. `tooling/` — lint/format/type-check, not wired in yet.
 
-## Work split
-- Claude Code (here): all building, testing, reviewing and committing.
-- Claude (chat): design and review — the database PR must be reviewed there before merging.
-- Arena: interface screens only. It accepts only PDF attachments, so paste any file it needs into
-  the prompt. It must continue from the current `app/` (never an older copy: it has built on an old
-  version three times). Every Arena result is reviewed here, tests re-run, before it reaches GitHub.
-- ChatGPT: images, writing drafts.
+## Reviews
+- The database PR (milestone 2) gets a separate design review before it is merged.
+- Interface work made outside this repo must continue from the current `app/` (never an older copy).
+  Review it and re-run every test before it reaches GitHub.
+
+## Conventions
+- Commit messages: `type: short description`, with type `feat`, `fix`, `chore` or `refactor`
+  (for example `fix: mobile navigation layout`). No tool names, generated-by footers or co-author trailers.
+- Pull requests follow `.github/pull_request_template.md`: Summary, Changes made, Technical implementation,
+  Testing performed, Screenshots. No generated-by footers.
+- Documentation and code comments describe the project only; they do not name the tools used to write them.
 
 ## Rules already agreed
 - Deadlines are campus dates in IST (UTC+05:30); a deadline stays open until 23:59:59 IST that day.
