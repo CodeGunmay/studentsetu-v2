@@ -1,12 +1,12 @@
-# Code-quality tooling (from arena) — adopt in milestone 7
+# Code-quality tooling — adopt in milestone 7
 
 Files: `eslint.config.js` (lint), `.prettierrc.json` + `.prettierignore` (formatting), `tsconfig.json`
 (type-checks the plain JS in src/api and src/lib, no rewrite needed), `scripts/quality.mjs` (one command for
 all checks) and `scripts/bundle-size.mjs` (fails if the app bundle grows past a budget).
 
-How to adopt (in Claude Code, on a new branch):
+How to adopt (on a new branch):
 1. Copy these files into `app/` (scripts into `app/scripts/`).
-2. Install the tools at their CURRENT versions (do not copy arena's pinned versions blindly):
+2. Install the tools at their CURRENT versions (do not copy pinned versions blindly):
    `npm install -D eslint @eslint/js eslint-plugin-react-hooks globals prettier typescript @types/node`
 3. Add to app/package.json scripts:
    "lint": "eslint .", "typecheck": "tsc --noEmit", "format": "prettier --write .",
