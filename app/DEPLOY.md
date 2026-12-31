@@ -19,4 +19,4 @@ Do not build real mode until that work is merged; this file will then describe t
 ## Then: Android and iOS (milestone 3)
 
 The app will be packaged with Capacitor. The mobile build sets `VITE_DISABLE_SW=true` (no web service
-worker inside the app). Release steps for both stores are in `docs/OPS.md`.
+worker inside the app) and `VITE_APP_ONLY=true` (opens straight into the app, without the website pages). Release steps for both stores are in `docs/OPS.md`.
