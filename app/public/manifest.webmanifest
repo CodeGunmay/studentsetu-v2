@@ -2,7 +2,7 @@
   "name": "StudentSetu",
   "short_name": "Setu",
   "description": "Swap skills, find peer tutors and pass on your stuff on campus.",
-  "start_url": "/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
